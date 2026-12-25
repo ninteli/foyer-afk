@@ -1633,9 +1633,9 @@
           <div style="font-size:38px; margin-bottom:8px;">🔒</div>
           <div style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Compagnon pas encore arrivé</div>
           <div style="font-size:11.5px; color:var(--muted); line-height:1.45; margin-bottom:10px;">
-            L'onglet <strong>Chat</strong> se débloque dès que le chaton apparaît près de la cheminée au <strong>Niveau 11</strong> (décor <em>#11 Chaton endormi</em>).
+            L'onglet <strong>Chat</strong> se débloque dès que le chaton apparaît près de la cheminée au <strong>Niveau 5</strong>.
           </div>
-          <div id="cat-locked-progress" class="tag" style="font-size:11px; padding:4px 10px;">Niveau actuel : 1 / 11</div>
+          <div id="cat-locked-progress" class="tag" style="font-size:11px; padding:4px 10px;">Niveau actuel : 1 / 5</div>
         </div>
         <div id="cat-unlocked-view">
           <div class="cat-preview-card">
@@ -1724,6 +1724,7 @@
 
         <button type="button" class="btn-action" id="btn-open-collection">🏡 Collection des 100 Décors</button>
         <button type="button" class="btn-action" id="btn-open-achievements" style="margin-top:8px;">🏆 Succès (0 / 22)</button>
+        <button type="button" class="btn-action" id="btn-open-journal" style="margin-top:8px;">📖 Journal du Foyer</button>
       </div>
 
       <!-- ONGLET 5 : PARAMÈTRES -->
@@ -1859,6 +1860,19 @@
         <div id="ach-status-banner"></div>
         <div id="ach-summary"></div>
         <div id="ach-list" class="ach-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE JOURNAL DU FOYER -->
+  <div id="modal-journal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header" style="color:#fde68a;">
+        <span>📖 Journal du Foyer</span>
+        <button type="button" class="modal-close" data-close="modal-journal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="journal-list"></div>
       </div>
     </div>
   </div>
@@ -2391,8 +2405,10 @@
     }
 
     function countClaimableChallenges() {
-      if (!Array.isArray(state.challenges)) return 0;
-      return state.challenges.filter(c => isChallengeComplete(c)).length;
+      let count = Array.isArray(state.challenges) ? state.challenges.filter(c => isChallengeComplete(c)).length : 0;
+      const dg = state.dailyGoal ? getDailyGoalProgress() : null;
+      if (dg && dg.done && !dg.claimed) count += 1;
+      return count;
     }
 
     const MARKET_TICK_SEC = 60;
@@ -2449,8 +2465,82 @@
       }
     }
 
+    const CAT_UNLOCK_LEVEL = 5;
+    const HEARTH_LOG_MAX = 40;
+    const catReaction = { mood: 'idle', timer: 0 };
+    const sessionAfkMilestones = new Set();
+
+    function setCatReaction(mood, dur = 5) {
+      catReaction.mood = mood;
+      catReaction.timer = Math.max(0, Number(dur) || 0);
+    }
+
+    function getActiveCatMood() {
+      if (state.negativeEvent) return 'alert';
+      if (state.powerups.reviveTimer > 0) return 'revive';
+      if (catReaction.timer > 0) return catReaction.mood;
+      if (state.hearthCoins && state.hearthCoins.length > 0) return 'coin';
+      if ((state.stats.currentAfkStreak || 0) >= 180) return 'sleeping';
+      return 'idle';
+    }
+
+    function addHearthLog(icon, text, ts = Date.now()) {
+      if (!Array.isArray(state.hearthLog)) state.hearthLog = [];
+      state.hearthLog.unshift({
+        ts: Number.isFinite(Number(ts)) ? Number(ts) : Date.now(),
+        icon: String(icon || '🔥'),
+        text: String(text || '')
+      });
+      if (state.hearthLog.length > HEARTH_LOG_MAX) {
+        state.hearthLog.length = HEARTH_LOG_MAX;
+      }
+    }
+
+    const DAILY_GOAL_TEMPLATES = [
+      { id: 'daily_afk_30m',   icon: '⏳', title: 'Veillée du Jour',  desc: 'Rester AFK 30 minutes.',             mode: 'delta', metric: 'totalAfkSeconds',   target: 1800, reward: 180 },
+      { id: 'daily_coins_500', icon: '🪙', title: 'Récolte Dorée',    desc: 'Gagner 500 pièces.',                 mode: 'delta', metric: 'totalCoinsEarned',  target: 500,  reward: 200 },
+      { id: 'daily_revive_3',  icon: '🔥', title: 'Souffle Ardent',   desc: 'Utiliser Raviver la flamme 3 fois.', mode: 'delta', metric: 'revivesUsed',       target: 3,    reward: 220 },
+      { id: 'daily_chal_3',    icon: '🎯', title: 'Esprit de Défi',   desc: 'Réclamer 3 défis du moment.',        mode: 'delta', metric: 'challengesClaimed', target: 3,    reward: 240 },
+      { id: 'daily_combo_10',  icon: '✨', title: 'Sérénité ×10',     desc: 'Atteindre un combo de 10.',          mode: 'reach', metric: 'comboCount',        target: 10,   reward: 200 }
+    ];
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function ensureDailyGoal() {
+      const today = getLocalDateKey();
+      if (state.dailyGoal && state.dailyGoal.dateKey === today && DAILY_GOAL_TEMPLATES.some(t => t.id === state.dailyGoal.tplId)) {
+        return state.dailyGoal;
+      }
+      const prevId = state.dailyGoal ? state.dailyGoal.tplId : null;
+      const pool = DAILY_GOAL_TEMPLATES.filter(t => t.id !== prevId);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || DAILY_GOAL_TEMPLATES[0];
+      state.dailyGoal = {
+        dateKey: today,
+        tplId: pick.id,
+        baseValue: getChallengeMetricValue(pick.metric),
+        claimed: false
+      };
+      return state.dailyGoal;
+    }
+
+    function getDailyGoalProgress() {
+      const dg = ensureDailyGoal();
+      const tpl = DAILY_GOAL_TEMPLATES.find(t => t.id === dg.tplId) || DAILY_GOAL_TEMPLATES[0];
+      const curVal = getChallengeMetricValue(tpl.metric);
+      const rawProg = tpl.mode === 'reach' ? curVal : Math.max(0, curVal - (dg.baseValue || 0));
+      const current = Math.min(tpl.target, rawProg);
+      const pct = tpl.target > 0 ? Math.min(100, (current / tpl.target) * 100) : 100;
+      const done = rawProg >= tpl.target;
+      return { tpl, current, target: tpl.target, pct, done, claimed: Boolean(dg.claimed) };
+    }
+
     function isCatUnlocked() {
-      return Boolean(state.catUnlocked || state.level >= 11 || state.rebirths >= 1);
+      return Boolean(state.catUnlocked || state.level >= CAT_UNLOCK_LEVEL || state.rebirths >= 1);
     }
 
     function getRebirthUnlocks(r) {
@@ -2544,6 +2634,8 @@
         market: createInitialMarketState(),
         purchaseHistory: [],
         challenges: [],
+        dailyGoal: null,
+        hearthLog: [],
         catUnlocked: false,
         achievements: [],
         cat: {
@@ -2570,7 +2662,9 @@
           promosSeen: 0,
           globalSalesSeen: 0,
           hearthCoinsCollected: 0,
-          coinRainsSeen: 0
+          coinRainsSeen: 0,
+          revivesUsed: 0,
+          challengesClaimed: 0
         }
       };
     }
@@ -2862,7 +2956,7 @@
             ts: Number.isFinite(Number(it.ts)) ? Number(it.ts) : Date.now()
           }));
       }
-      state.catUnlocked = Boolean(p.catUnlocked || state.level >= 11 || state.rebirths >= 1);
+      state.catUnlocked = Boolean(p.catUnlocked || state.level >= CAT_UNLOCK_LEVEL || state.rebirths >= 1);
       if (p.cat && typeof p.cat === 'object') {
         for (const slot of ['hat', 'costume', 'collar']) {
           const meta = CAT_SLOT_META[slot];
@@ -2904,6 +2998,29 @@
         state.stats.globalSalesSeen = Math.floor(safeNum(p.stats.globalSalesSeen, 0, 0));
         state.stats.hearthCoinsCollected = Math.floor(safeNum(p.stats.hearthCoinsCollected, 0, 0));
         state.stats.coinRainsSeen = Math.floor(safeNum(p.stats.coinRainsSeen, 0, 0));
+        state.stats.revivesUsed = Math.floor(safeNum(p.stats.revivesUsed, 0, 0));
+        state.stats.challengesClaimed = Math.floor(safeNum(p.stats.challengesClaimed, 0, 0));
+      }
+      if (p.dailyGoal && typeof p.dailyGoal === 'object' && typeof p.dailyGoal.dateKey === 'string' && typeof p.dailyGoal.tplId === 'string') {
+        const tplOk = DAILY_GOAL_TEMPLATES.some(t => t.id === p.dailyGoal.tplId);
+        if (tplOk) {
+          state.dailyGoal = {
+            dateKey: p.dailyGoal.dateKey.slice(0, 10),
+            tplId: p.dailyGoal.tplId,
+            baseValue: safeNum(p.dailyGoal.baseValue, 0, 0),
+            claimed: Boolean(p.dailyGoal.claimed)
+          };
+        }
+      }
+      if (Array.isArray(p.hearthLog)) {
+        state.hearthLog = p.hearthLog
+          .filter(it => it && typeof it === 'object' && typeof it.text === 'string')
+          .slice(0, HEARTH_LOG_MAX)
+          .map(it => ({
+            ts: Number.isFinite(Number(it.ts)) ? Number(it.ts) : Date.now(),
+            icon: String(it.icon || '🔥').slice(0, 6),
+            text: String(it.text).slice(0, 220)
+          }));
       }
       processDeprecatedItemRefunds(p);
       return true;
@@ -2998,6 +3115,8 @@
         market: state.market,
         purchaseHistory: state.purchaseHistory,
         challenges: state.challenges,
+        dailyGoal: state.dailyGoal,
+        hearthLog: state.hearthLog,
         catUnlocked: state.catUnlocked,
         achievements: state.achievements,
         upgrades: state.upgrades,
@@ -3191,6 +3310,16 @@
           vault.cycleTarget = 0;
         }
       });
+
+      if (clamped >= 60 && isCatUnlocked()) setCatReaction('waking', 6);
+      if (clamped >= 10) {
+        const logBits = [];
+        if (levelsGained > 0) logBits.push(`+${levelsGained} niv.`);
+        if (coinsGained > 0) logBits.push(`+${fmtNum(coinsGained)} 🪙`);
+        if (savingsGained > 0) logBits.push(`+${fmtNum(savingsGained)} 🪙 épargne`);
+        const suffix = logBits.length ? ` (${logBits.join(', ')})` : '';
+        addHearthLog('🌙', `Pendant ton absence (${fmtDur(clamped)}), le foyer a veillé${isCatUnlocked() ? ' et le chat a dormi près du feu' : ''}${suffix}.`);
+      }
 
       if (levelsGained > 0) rollLevelDiscounts();
       saveState();
@@ -3388,6 +3517,7 @@
       state.negativeEvent = { ...ev, timer: 60 };
       state.eventCooldown = 180;
       audio.alert();
+      addHearthLog(ev.icon, `${ev.name} a perturbé la flamme pendant un moment.`);
       showToast(`${ev.icon} ${ev.name} ! XP ×${ev.xpMult.toFixed(2)} (60s)`, "red");
     }
 
@@ -3623,6 +3753,7 @@
         particles
       };
       state.stats.coinRainsSeen = (state.stats.coinRainsSeen || 0) + 1;
+      addHearthLog('🌧️', "Une rare Pluie de Pièces dorées a illuminé le foyer !");
       scheduleNextCoinRain();
       audio.chime(true);
       showToast(
@@ -5361,10 +5492,42 @@
         ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(yx + 2.8 * s, yy - 2.5 * s, 2.8 * s, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Chaton endormi (Niv. 11 ou conservé dès Rebirth 1+) -> Chat qui ronronne (Niv. 52+)
+      // Chaton endormi (Niv. 5 ou conservé dès Rebirth 1+) -> Chat qui ronronne (Niv. 52+)
       if (isCatUnlocked()) {
         const catX = cx - fpW * 0.32, catY = baseFireY + 21 * s;
         drawCatGraphic(ctx, catX, catY, s, t, L >= 52 || state.rebirths >= 1, state.cat);
+        const mood = getActiveCatMood();
+        if (mood !== 'idle') {
+          ctx.save();
+          const bob = Math.sin(t * 2.6) * 2.2 * s;
+          const my = catY - 22 * s + bob;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (mood === 'sleeping') {
+            ctx.fillStyle = `rgba(254, 243, 199, ${0.55 + 0.3 * Math.sin(t * 1.4)})`;
+            ctx.font = `700 ${Math.max(9, Math.round(9 * s))}px sans-serif`;
+            ctx.fillText('z', catX - 4 * s, my + 2 * s);
+            ctx.font = `800 ${Math.max(11, Math.round(12 * s))}px sans-serif`;
+            ctx.fillText('Z', catX + 5 * s, my - 3 * s);
+          } else if (mood === 'waking') {
+            ctx.font = `${Math.max(11, Math.round(12 * s))}px sans-serif`;
+            ctx.fillText('✨', catX, my);
+          } else if (mood === 'coin') {
+            ctx.font = `${Math.max(10, Math.round(11 * s))}px sans-serif`;
+            ctx.fillText('👀', catX + 4 * s, my);
+          } else if (mood === 'revive') {
+            ctx.font = `${Math.max(11, Math.round(12 * s))}px sans-serif`;
+            ctx.fillText('💛', catX, my - Math.abs(Math.sin(t * 4)) * 3 * s);
+          } else if (mood === 'alert') {
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.arc(catX, my, Math.max(6, 7 * s), 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.fillStyle = '#fffbeb';
+            ctx.font = `900 ${Math.max(9, Math.round(10 * s))}px sans-serif`;
+            ctx.fillText('!', catX, my + 0.5);
+          }
+          ctx.restore();
+        }
       }
     }
 
@@ -5607,6 +5770,8 @@
         const maxLvls = getReviveMaxLevels();
         state.powerups.reviveTimer += addDur;
         state.powerups.reviveLevelsLeft = maxLvls;
+        state.stats.revivesUsed = (state.stats.revivesUsed || 0) + 1;
+        setCatReaction('revive', 4);
         spawnSparks(20, true, true);
         showToast(active
           ? `🔥 +${addDur}s cumulé ! Flamme ×${getReviveMult()} (${Math.ceil(state.powerups.reviveTimer)}s • ${maxLvls} niv. max)`
@@ -5641,7 +5806,7 @@
 
     function buyOrEquipCatItem(slot, id) {
       if (!isCatUnlocked()) {
-        showToast("🔒 Le chat n'est pas encore apparu près du foyer (Niv. 11).", "red");
+        showToast(`🔒 Le chat n'est pas encore apparu près du foyer (Niv. ${CAT_UNLOCK_LEVEL}).`, "red");
         return;
       }
       const meta = CAT_SLOT_META[slot];
@@ -5761,6 +5926,8 @@
         recordPurchase('♻️', `Rebirth ${nextR} anticipé`, -earlyCost, `Niv. ${prevLv}`, 'buy');
       }
       state.rebirths = nextR;
+      sessionAfkMilestones.clear();
+      addHearthLog('♻️', `Rebirth ${nextR} accompli ! Les braises renaissent plus chaudes que jamais (pièces ×${getRebirthCoinMult().toFixed(2)}).`);
       state.level = 1;
       state.xp = 0;
       state.coins = 0;
@@ -5810,6 +5977,16 @@
 
     function updateSimulation(realDt) {
       if (fireDisturbance > 0) fireDisturbance = Math.max(0, fireDisturbance - realDt * 0.75);
+      if (catReaction.timer > 0) catReaction.timer = Math.max(0, catReaction.timer - realDt);
+
+      // Paliers de veillée AFK (10, 30, 60 min) pour le Journal du Foyer
+      const curStreak = state.stats.currentAfkStreak || 0;
+      for (const mins of [10, 30, 60]) {
+        if (curStreak >= mins * 60 && !sessionAfkMilestones.has(mins)) {
+          sessionAfkMilestones.add(mins);
+          addHearthLog('🌙', `Tu as veillé paisiblement ${mins} minutes près du feu${isCatUnlocked() ? ' avec le chat' : ''}.`);
+        }
+      }
 
       if (state.powerups.reviveTimer > 0) {
         state.powerups.reviveTimer = Math.max(0, state.powerups.reviveTimer - realDt);
@@ -5819,11 +5996,13 @@
       if (state.powerups.comboOverdriveTimer > 0) state.powerups.comboOverdriveTimer = Math.max(0, state.powerups.comboOverdriveTimer - realDt);
       if (state.powerups.coinMagnetTimer > 0) state.powerups.coinMagnetTimer = Math.max(0, state.powerups.coinMagnetTimer - realDt);
 
-      // Déblocage définitif du chat dès qu'il apparaît près de la cheminée (Niv. 11 ou Rebirth 1+)
-      if (!state.catUnlocked && (state.level >= 11 || state.rebirths >= 1)) {
+      // Déblocage définitif du chat dès qu'il apparaît près de la cheminée (Niv. 5 ou Rebirth 1+)
+      if (!state.catUnlocked && (state.level >= CAT_UNLOCK_LEVEL || state.rebirths >= 1)) {
         state.catUnlocked = true;
+        setCatReaction('waking', 6);
+        addHearthLog('🐱', "Un petit chat roux s'est installé près de la cheminée.");
         audio.chime(true);
-        showToast("🐱 Un chaton est apparu près du foyer ! Onglet Chat débloqué.", "amber");
+        showToast("🐱 Un petit chat s'installe près de la cheminée ! Onglet Chat débloqué !", "amber");
         saveState();
         renderCatTab();
       }
@@ -6085,6 +6264,9 @@
             state.stats.totalCoinsEarned += earned;
             audio.coin();
             showToast(`🎉 Niveau ${state.level} : ${DECOR_NAMES[state.level - 1]} (+${earned} 🪙)`, "amber");
+            if (state.level === 5 || state.level % 10 === 0 || state.level === 100) {
+              addHearthLog('🎉', `Niveau ${state.level} atteint ! ${DECOR_NAMES[state.level - 1]} rejoint le chalet (+${earned} 🪙).`);
+            }
           }
         }
       } else {
@@ -6341,6 +6523,26 @@
             if (btnEl && !done) btnEl.textContent = `${Math.round(pct)}%`;
           }
         }
+        const dg = getDailyGoalProgress();
+        if (dg) {
+          const dFill = document.getElementById('daily-prog-fill');
+          const dTxt = document.getElementById('daily-prog-txt');
+          const dBtn = document.getElementById('btn-claim-daily');
+          if (dFill) dFill.style.width = dg.pct.toFixed(1) + '%';
+          if (dTxt && !dg.claimed) {
+            dTxt.textContent = dg.done
+              ? 'Terminé ! Prêt à réclamer'
+              : (dg.tpl.metric === 'totalAfkSeconds'
+                ? `${fmtDur(dg.current)} / ${fmtDur(dg.target)}`
+                : `${Math.floor(dg.current)} / ${dg.target}`);
+            dTxt.style.color = dg.done ? '#86efac' : 'var(--muted)';
+          }
+          if (dBtn && !dg.claimed) {
+            dBtn.textContent = dg.done ? 'Réclamer' : `${Math.round(dg.pct)}%`;
+            dBtn.classList.toggle('ready', dg.done);
+            dBtn.classList.toggle('disabled', !dg.done);
+          }
+        }
         const rstBtn = document.getElementById('btn-reset-challenges');
         if (rstBtn) rstBtn.classList.toggle('disabled', state.coins < CHALLENGE_REROLL_COST);
         if (needsRerender) renderChallengesPanel();
@@ -6431,6 +6633,7 @@
       const reward = ch.reward || 0;
       state.coins += reward;
       state.stats.totalCoinsEarned += reward;
+      state.stats.challengesClaimed = (state.stats.challengesClaimed || 0) + 1;
       state.challenges[idx] = { state: 'cooldown', cooldown: CHALLENGE_RESPAWN_SEC };
       audio.chime(true);
       showToast(`🎯 Défi réclamé ! +${fmtNum(reward)} 🪙 • Nouveau dans 10m.`, "amber");
@@ -6439,6 +6642,52 @@
       renderBoostsTab();
       renderCatTab();
       updateHud();
+    }
+
+    function claimDailyGoal() {
+      ensureDailyGoal();
+      const dg = getDailyGoalProgress();
+      if (!dg || dg.claimed || !dg.done) return;
+      const reward = Math.round(dg.tpl.reward * getRebirthCoinMult());
+      state.coins += reward;
+      state.stats.totalCoinsEarned += reward;
+      state.dailyGoal.claimed = true;
+      recordPurchase('📅', 'Objectif du jour', reward, dg.tpl.title, 'profit');
+      addHearthLog('📅', `Objectif du jour accompli : « ${dg.tpl.title} » (+${fmtNum(reward)} 🪙).`);
+      audio.chime(true);
+      showToast(`📅 Objectif du jour réclamé ! +${fmtNum(reward)} 🪙`, "amber");
+      saveState();
+      renderUpgradesTab();
+      renderBoostsTab();
+      renderCatTab();
+      updateHud();
+    }
+
+    function renderJournalModal() {
+      const list = document.getElementById('journal-list');
+      if (!list) return;
+      const entries = Array.isArray(state.hearthLog) ? state.hearthLog : [];
+      if (!entries.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:18px 8px;">Aucune entrée pour le moment. Laisse le feu crépiter et reviens plus tard…</div>`;
+        return;
+      }
+      list.innerHTML = entries.map(entry => {
+        const d = new Date(Number(entry.ts) || Date.now());
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        return `
+          <div class="card" style="padding:9px 10px; margin-bottom:7px;">
+            <div class="card-row" style="align-items:flex-start;">
+              <div class="card-icon" style="width:32px; height:32px; font-size:16px;">${entry.icon || '🔥'}</div>
+              <div class="card-info">
+                <div style="font-size:11.5px; line-height:1.4; color:var(--text);">${entry.text}</div>
+                <div style="font-size:9.5px; color:var(--muted); margin-top:3px; font-weight:600;">${hh}:${mm} • ${dd}/${mo}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function resetAllChallenges() {
@@ -6797,6 +7046,32 @@
       const panel = document.getElementById('challenges-panel');
       if (!panel) return;
       ensureChallengeSlots();
+      ensureDailyGoal();
+      const dg = getDailyGoalProgress();
+      const dgReward = dg ? Math.round(dg.tpl.reward * getRebirthCoinMult()) : 0;
+      const dgProgText = dg
+        ? (dg.tpl.metric === 'totalAfkSeconds'
+          ? `${fmtDur(dg.current)} / ${fmtDur(dg.target)}`
+          : `${Math.floor(dg.current)} / ${dg.target}`)
+        : '';
+      const dailyHtml = dg ? `
+        <div class="chal-card ${dg.done && !dg.claimed ? 'ready' : ''}" style="margin-bottom:10px; border-color:${dg.claimed ? 'rgba(74,222,128,0.45)' : 'rgba(251,191,36,0.42)'};">
+          <div class="card-row">
+            <div class="card-icon">${dg.tpl.icon}</div>
+            <div class="card-info">
+              <div class="card-title">
+                <span>📅 Objectif du jour</span>
+                <span class="tag">${dg.claimed ? 'Complété' : `+${fmtNum(dgReward)} 🪙`}</span>
+              </div>
+              <div style="font-size:11.5px; font-weight:700; color:#fde68a; margin-bottom:2px;">${dg.tpl.title}</div>
+              <div class="card-desc">${dg.tpl.desc}</div>
+              <div class="chal-bar"><div class="chal-fill" id="daily-prog-fill" style="width:${dg.pct.toFixed(1)}%;"></div></div>
+              <div id="daily-prog-txt" style="font-size:10px; font-weight:700; color:${dg.done || dg.claimed ? '#86efac' : 'var(--muted)'};">${dg.claimed ? '✅ Récompense réclamée • Nouvel objectif demain' : (dg.done ? 'Terminé ! Prêt à réclamer' : dgProgText)}</div>
+            </div>
+            <button type="button" id="btn-claim-daily" class="btn-chal-claim ${dg.done && !dg.claimed ? 'ready' : 'disabled'}">${dg.claimed ? '✅ Réclamé' : (dg.done ? 'Réclamer' : `${Math.round(dg.pct)}%`)}</button>
+          </div>
+        </div>` : '';
+
       const total = getChallengeSlotCount();
       const activeCount = state.challenges.filter(c => c && c.state === 'active').length;
       const nextUnlock = state.rebirths < 5 ? 'R5 → 4 défis' : (state.rebirths < 10 ? 'R10 → 5 défis' : (state.rebirths < 15 ? 'R15 → 6 défis' : 'Max (6/6)'));
@@ -6846,7 +7121,9 @@
           </div>`;
       }).join('');
 
-      panel.innerHTML = headerHtml + cardsHtml;
+      panel.innerHTML = dailyHtml + headerHtml + cardsHtml;
+      const claimDailyBtn = document.getElementById('btn-claim-daily');
+      if (claimDailyBtn) claimDailyBtn.addEventListener('click', claimDailyGoal);
       const rstBtn = document.getElementById('btn-reset-challenges');
       if (rstBtn) rstBtn.addEventListener('click', resetAllChallenges);
       panel.querySelectorAll('[data-chal-claim]').forEach(b => {
@@ -7009,7 +7286,7 @@
       if (!catOk) {
         const prog = document.getElementById('cat-locked-progress');
         if (prog) {
-          prog.textContent = `Niveau actuel : ${state.level} / 11 • Rebirth : ${state.rebirths}`;
+          prog.textContent = `Niveau actuel : ${state.level} / ${CAT_UNLOCK_LEVEL} • Rebirth : ${state.rebirths}`;
         }
         return;
       }
@@ -7787,6 +8064,10 @@
         renderAchievementsModal();
         document.getElementById('modal-achievements').classList.add('open');
       });
+      document.getElementById('btn-open-journal').addEventListener('click', () => {
+        renderJournalModal();
+        document.getElementById('modal-journal').classList.add('open');
+      });
       document.querySelectorAll('[data-close]').forEach(b => {
         b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('open'));
       });
@@ -8248,6 +8529,10 @@
     window.onload = function () {
       loadState();
       ensureChallengeSlots();
+      ensureDailyGoal();
+      if (!state.hearthLog.length) {
+        addHearthLog('🔥', "Tu t'installes près de la cheminée. Les premières braises crépitent doucement.");
+      }
       resizeHearth();
       initEvents();
       setSheetState(sheetState, false);
