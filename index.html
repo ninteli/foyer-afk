@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Foyer AFK — Feu de Cheminée</title>
+  <meta name="theme-color" content="#100805" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Foyer AFK" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23100805'/%3E%3Cpath d='M64 20c14 22 30 34 30 56a30 30 0 1 1-60 0c0-16 9-28 18-38-1 10 4 16 4 16 2-12 8-22 8-34z' fill='%23f59e0b'/%3E%3Cpath d='M64 48c9 14 17 22 17 34a17 17 0 1 1-34 0c0-10 6-18 17-34z' fill='%23fde68a'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-dark: #100805;
@@ -1598,32 +1603,28 @@
           <div id="tab-upgrades" class="tab-content active">
             <div class="sub-tabs sub-tabs-3">
               <button type="button" class="sub-tab-btn active" data-upg-subtab="permanent">⬆️ Permanentes</button>
-              <button type="button" class="sub-tab-btn" data-upg-subtab="savings">🏦 Épargne</button>
+              <button type="button" class="sub-tab-btn" data-upg-subtab="powerups">🔥 Power-ups</button>
               <button type="button" class="sub-tab-btn" data-upg-subtab="challenges">🎯 Défis<span id="upg-chal-badge" class="sub-badge" style="display:none;"></span></button>
             </div>
             <div id="upgrades-permanent-view">
               <div class="section-title">Améliorations permanentes</div>
               <div id="upgrades-list"></div>
             </div>
-            <div id="upgrades-savings-view" style="display:none;">
-              <div class="section-title">Coffres d'épargne</div>
-              <div id="savings-panel"></div>
-              <div class="section-title" style="margin-top:12px;">Bourse aux Diamants</div>
-              <div id="market-panel"></div>
+            <div id="upgrades-powerups-view" style="display:none;">
+              <div class="section-title">Power-ups temporaires</div>
+              <div id="boosts-powerups-list"></div>
             </div>
             <div id="upgrades-challenges-view" style="display:none;">
               <div id="challenges-panel"></div>
             </div>
           </div>
 
-      <!-- ONGLET 2 : BOOST & EFFETS -->
-      <div id="tab-boosts" class="tab-content">
-        <div class="sub-tabs">
-          <button type="button" class="sub-tab-btn active" data-subtab="powerups">🔥 Power-ups</button>
-          <button type="button" class="sub-tab-btn" data-subtab="effects">✨ Effets Écran</button>
-        </div>
-        <div id="boosts-powerups-list"></div>
-        <div id="boosts-effects-list" style="display:none;"></div>
+      <!-- ONGLET 2 : BANQUE (ÉPARGNE & BOURSE) -->
+      <div id="tab-bank" class="tab-content">
+        <div class="section-title">Coffres d'épargne</div>
+        <div id="savings-panel"></div>
+        <div class="section-title" style="margin-top:12px;">Bourse aux Diamants</div>
+        <div id="market-panel"></div>
       </div>
 
       <!-- ONGLET 3 : CHAT (CUSTOMISATION PERMANENTE) -->
@@ -1669,7 +1670,7 @@
             <span class="tag rebirth" id="rebirth-badge">Rebirth 0 / 20</span>
           </div>
           <div class="rebirth-meta" id="rebirth-desc">
-            Atteignez le niveau 100 pour renaître, gagner un bonus permanent de pièces (+25% / Rebirth) et débloquer de nouveaux effets d'écran ainsi que des tenues pour le chat.
+            Atteignez le niveau 100 pour renaître, gagner un bonus permanent de pièces (+25% / Rebirth) et débloquer des améliorations, coffres, défis et tenues pour le chat.
           </div>
           <button type="button" id="btn-open-rebirth" class="btn-rebirth disabled">♻️ Rebirth (Niveau 100 requis)</button>
           <button type="button" id="btn-toggle-roadmap" class="chip-btn" style="margin-top:8px; width:100%;">📜 Voir les 20 paliers de Rebirth</button>
@@ -1708,8 +1709,6 @@
           <div class="stat-box"><div class="stat-lbl">Pièces dépensées</div><div class="stat-val" id="stat-coins-spent">0 🪙</div></div>
           <div class="stat-box"><div class="stat-lbl">Améliorations achetées</div><div class="stat-val" id="stat-upgrades-bought">0</div></div>
           <div class="stat-box"><div class="stat-lbl">Boosts utilisés</div><div class="stat-val" id="stat-boosts-used">0</div></div>
-          <div class="stat-box"><div class="stat-lbl">Effets 10s activés</div><div class="stat-val" id="stat-temp-effects">0</div></div>
-          <div class="stat-box"><div class="stat-lbl">Effets permanents</div><div class="stat-val" id="stat-perm-effects">0 / 12</div></div>
         </div>
 
         <div class="section-title">Historique des achats</div>
@@ -1744,6 +1743,15 @@
             <div style="font-size:11px; color:var(--muted);">Empêche la mise en veille (Wake Lock)</div>
           </div>
           <button type="button" class="chip-btn" id="btn-toggle-wakelock">Désactivé</button>
+        </div>
+
+        <div class="section-title" style="margin-top:12px;">Application (PWA)</div>
+        <div class="setting-row" id="install-app-row">
+          <div>
+            <div style="font-size:13px; font-weight:800;">📲 Installer l'application</div>
+            <div id="install-app-desc" style="font-size:11px; color:var(--muted);">Ajouter Foyer AFK sur votre écran d'accueil (Chrome).</div>
+          </div>
+          <button type="button" class="chip-btn active" id="btn-install-app">Installer</button>
         </div>
 
         <div class="section-title" style="margin-top:12px;">Mode Debug</div>
@@ -1804,10 +1812,10 @@
           <span class="nav-ico">⬆️</span>
           <span class="nav-lbl">Amélio.</span>
         </button>
-        <button type="button" class="nav-tab" data-tab="boosts">
-          <span class="nav-dot" id="dot-boosts"></span>
-          <span class="nav-ico">⚡</span>
-          <span class="nav-lbl">Boosts</span>
+        <button type="button" class="nav-tab" data-tab="bank">
+          <span class="nav-dot" id="dot-bank"></span>
+          <span class="nav-ico">🏦</span>
+          <span class="nav-lbl">Banque</span>
         </button>
         <button type="button" class="nav-tab" data-tab="cat">
           <span class="nav-dot rebirth" id="dot-cat"></span>
@@ -1931,7 +1939,6 @@
           <button type="button" class="btn-debug" data-dbg="coin_rain">🌧️ Pluie de Pièces</button>
           <button type="button" class="btn-debug" data-dbg="promo_unit">🏷️ Promo -40%</button>
           <button type="button" class="btn-debug" data-dbg="promo_sales">🌟 Soldes -50%</button>
-          <button type="button" class="btn-debug" data-dbg="promo_perm">✨ Promo Effet 30🪙</button>
           <button type="button" class="btn-debug" data-dbg="neg_event">🌬️ Événement 60s</button>
         </div>
       </div>
@@ -2120,19 +2127,34 @@
 
     const MAX_REBIRTHS = 20;
 
-    const EFFECTS = [
-      { id: 'rainbow_flame',     icon: '🌈', name: 'Flamme Arc-en-ciel',  short: '🌈 Flamme',   minRebirth: 0,  desc: 'Flammes et halo aux couleurs arc-en-ciel.' },
-      { id: 'gold_rain',         icon: '✨', name: "Étincelles d'Or",     short: '✨ Or',       minRebirth: 0,  desc: 'Pluie féerique de particules dorées.' },
-      { id: 'cosy_snow',         icon: '❄️', name: 'Neige Cosy',          short: '❄️ Neige',    minRebirth: 0,  desc: 'Flocons lumineux sur tout le foyer.' },
-      { id: 'aurora',            icon: '🌌', name: 'Aurore Boréale',      short: '🌌 Aurore',   minRebirth: 0,  desc: "Voiles d'aurore émeraude et magenta." },
-      { id: 'shooting_stars',    icon: '🌠', name: 'Étoiles Filantes',    short: '🌠 Étoiles',  minRebirth: 0,  desc: 'Étoiles filantes à traînée dorée.' },
-      { id: 'solar_bokeh',       icon: '☀️', name: 'Lueur Solaire',       short: '☀️ Solaire',  minRebirth: 0,  desc: 'Orbes lumineux dorés et chaleur solaire.' },
-      { id: 'ember_storm',       icon: '🔥', name: 'Tempête de Braises',  short: '🔥 Braises',  minRebirth: 1,  desc: 'Tourbillon incandescent de braises ardentes.' },
-      { id: 'sakura_petals',     icon: '🌸', name: 'Pétales de Sakura',   short: '🌸 Sakura',   minRebirth: 3,  desc: 'Pluie douce de pétales roses lumineux.' },
-      { id: 'cosmic_nebula',     icon: '🪐', name: 'Nébuleuse Cosmique',  short: '🪐 Nébuleuse', minRebirth: 6, desc: 'Voiles galactiques violets et poussière astrale.' },
-      { id: 'crystal_rain',      icon: '💎', name: 'Pluie de Cristaux',   short: '💎 Cristaux', minRebirth: 10, desc: 'Éclats de cristal azur scintillants.' },
-      { id: 'phoenix_halo',      icon: '🐦‍🔥', name: 'Ailes du Phénix',   short: '🐦‍🔥 Phénix', minRebirth: 15, desc: 'Plumes de feu dorées et aura impériale.' },
-      { id: 'celestial_eclipse', icon: '🌑', name: 'Éclipse Céleste',     short: '🌑 Éclipse',  minRebirth: 20, desc: 'Couronne solaire dorée et ciel d’éclipse.' }
+    // Registre centralisé des items supprimés à rembourser (voir AGENTS.md)
+    const DEPRECATED_ITEMS_REFUND = [
+      // Effets d'écran permanents retirés (Issue #1)
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.rainbow_flame',     category: 'effects', key: 'rainbow_flame',     icon: '🌈', name: 'Flamme Arc-en-ciel',  refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.gold_rain',         category: 'effects', key: 'gold_rain',         icon: '✨', name: "Étincelles d'Or",     refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.cosy_snow',         category: 'effects', key: 'cosy_snow',         icon: '❄️', name: 'Neige Cosy',          refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.aurora',            category: 'effects', key: 'aurora',            icon: '🌌', name: 'Aurore Boréale',      refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.shooting_stars',    category: 'effects', key: 'shooting_stars',    icon: '🌠', name: 'Étoiles Filantes',    refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.solar_bokeh',       category: 'effects', key: 'solar_bokeh',       icon: '☀️', name: 'Lueur Solaire',       refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.ember_storm',       category: 'effects', key: 'ember_storm',       icon: '🔥', name: 'Tempête de Braises',  refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.sakura_petals',     category: 'effects', key: 'sakura_petals',     icon: '🌸', name: 'Pétales de Sakura',   refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.cosmic_nebula',     category: 'effects', key: 'cosmic_nebula',     icon: '🪐', name: 'Nébuleuse Cosmique',  refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.crystal_rain',      category: 'effects', key: 'crystal_rain',      icon: '💎', name: 'Pluie de Cristaux',   refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.phoenix_halo',      category: 'effects', key: 'phoenix_halo',      icon: '🐦‍🔥', name: 'Ailes du Phénix',   refund: 50 },
+      { source: 'ownedPermEffects', path: 'ownedPermEffects.celestial_eclipse', category: 'effects', key: 'celestial_eclipse', icon: '🌑', name: 'Éclipse Céleste',     refund: 50 },
+      // Effets d'écran temporaires (10s) retirés (Issue #1)
+      { source: 'effects', path: 'effects.rainbow_flame',     category: 'effects', key: 'rainbow_flame',     icon: '🌈', name: 'Flamme Arc-en-ciel (10s)',  refundPer10s: 10 },
+      { source: 'effects', path: 'effects.gold_rain',         category: 'effects', key: 'gold_rain',         icon: '✨', name: "Étincelles d'Or (10s)",     refundPer10s: 10 },
+      { source: 'effects', path: 'effects.cosy_snow',         category: 'effects', key: 'cosy_snow',         icon: '❄️', name: 'Neige Cosy (10s)',          refundPer10s: 10 },
+      { source: 'effects', path: 'effects.aurora',            category: 'effects', key: 'aurora',            icon: '🌌', name: 'Aurore Boréale (10s)',      refundPer10s: 10 },
+      { source: 'effects', path: 'effects.shooting_stars',    category: 'effects', key: 'shooting_stars',    icon: '🌠', name: 'Étoiles Filantes (10s)',    refundPer10s: 10 },
+      { source: 'effects', path: 'effects.solar_bokeh',       category: 'effects', key: 'solar_bokeh',       icon: '☀️', name: 'Lueur Solaire (10s)',       refundPer10s: 10 },
+      { source: 'effects', path: 'effects.ember_storm',       category: 'effects', key: 'ember_storm',       icon: '🔥', name: 'Tempête de Braises (10s)',  refundPer10s: 10 },
+      { source: 'effects', path: 'effects.sakura_petals',     category: 'effects', key: 'sakura_petals',     icon: '🌸', name: 'Pétales de Sakura (10s)',   refundPer10s: 10 },
+      { source: 'effects', path: 'effects.cosmic_nebula',     category: 'effects', key: 'cosmic_nebula',     icon: '🪐', name: 'Nébuleuse Cosmique (10s)',  refundPer10s: 10 },
+      { source: 'effects', path: 'effects.crystal_rain',      category: 'effects', key: 'crystal_rain',      icon: '💎', name: 'Pluie de Cristaux (10s)',   refundPer10s: 10 },
+      { source: 'effects', path: 'effects.phoenix_halo',      category: 'effects', key: 'phoenix_halo',      icon: '🐦‍🔥', name: 'Ailes du Phénix (10s)',   refundPer10s: 10 },
+      { source: 'effects', path: 'effects.celestial_eclipse', category: 'effects', key: 'celestial_eclipse', icon: '🌑', name: 'Éclipse Céleste (10s)',     refundPer10s: 10 }
     ];
 
     const CAT_CATALOG = {
@@ -2239,10 +2261,6 @@
       return getMaxOfflineHours(rebirths) * 3600;
     }
 
-    function isEffectUnlocked(ef) {
-      return state.rebirths >= (ef.minRebirth || 0);
-    }
-
     function isPowerupUnlocked(p) {
       return state.rebirths >= (p.minRebirth || 0);
     }
@@ -2318,8 +2336,8 @@
       { id: 'hearth_2', icon: '✨', title: 'Reflets Dorés',      desc: 'Ramasser 2 pièces près du feu.',     mode: 'delta', metric: 'hearthCoinsCollected', target: 2,   baseReward: 25 },
       { id: 'hearth_5', icon: '🎯', title: 'Chasseur d’Éclats',  desc: 'Ramasser 5 pièces près du feu.',     mode: 'delta', metric: 'hearthCoinsCollected', target: 5,   baseReward: 45 },
       { id: 'touch_4',  icon: '🔥', title: 'Tisonnier Actif',    desc: 'Attiser le feu 4 fois.',             mode: 'delta', metric: 'fireTouches',          target: 4,   baseReward: 18 },
-      { id: 'boost_1',  icon: '⚡', title: 'Flambée Rapide',     desc: 'Utiliser 1 power-up.',               mode: 'delta', metric: 'boostsUsed',           target: 1,   baseReward: 30 },
-      { id: 'effect_1', icon: '🌈', title: 'Ambiance Magique',   desc: 'Activer 1 effet d’écran.',           mode: 'delta', metric: 'tempEffectsUsed',      target: 1,   baseReward: 24 },
+      { id: 'boost_1',   icon: '⚡', title: 'Flambée Rapide',   desc: 'Utiliser 1 power-up.',        mode: 'delta', metric: 'boostsUsed', target: 1, baseReward: 30 },
+      { id: 'powerup_1', icon: '🔥', title: 'Coup de Chaud',    desc: 'Activer 1 power-up.',         mode: 'delta', metric: 'boostsUsed', target: 1, baseReward: 24 },
       { id: 'combo_4',  icon: '💫', title: 'Sérénité ×4',        desc: 'Atteindre un combo de 4.',           mode: 'reach', metric: 'comboCount',           target: 4,   baseReward: 28 }
     ];
 
@@ -2448,9 +2466,6 @@
       for (const p of POWERUPS) {
         if ((p.minRebirth || 0) === r) list.push(`${p.icon} Boost : ${p.name}`);
       }
-      for (const ef of EFFECTS) {
-        if ((ef.minRebirth || 0) === r) list.push(`${ef.icon} Effet : ${ef.name}`);
-      }
       for (const slot of ['hat', 'costume', 'collar']) {
         for (const it of CAT_CATALOG[slot]) {
           if (it.tier === 'base' && it.minRebirth === r) list.push(`${it.icon} ${CAT_SLOT_META[slot].label} : ${it.name}`);
@@ -2481,8 +2496,6 @@
       { id: 'hearth_coin1', icon: '🎯', name: 'Curiosité Brillante',   desc: 'Récupérer une pièce près du feu.',               check: (s) => (s.stats.hearthCoinsCollected || 0) >= 1 },
       { id: 'coin_rain1',   icon: '🌧️', name: 'Sous la Pluie d’Or',    desc: 'Vivre une Pluie de Pièces.',                     check: (s) => (s.stats.coinRainsSeen || 0) >= 1 },
       { id: 'upg10',        icon: '⬆️', name: 'Artisan du Foyer',      desc: 'Acheter 10 niveaux d’améliorations.',            check: (s) => Object.values(s.upgrades).reduce((a, b) => a + (Number(b) || 0), 0) >= 10 },
-      { id: 'perm1',        icon: '🌈', name: 'Atmosphère Magique',    desc: 'Débloquer un effet d’écran permanent.',          check: (s) => s.ownedPermEffects.length >= 1 },
-      { id: 'perm_all',     icon: '🌌', name: 'Collectionneur Céleste',desc: 'Débloquer tous les effets d’écran permanents.',  check: (s) => s.ownedPermEffects.length >= EFFECTS.length },
       { id: 'cat1',         icon: '🐱', name: 'Premier Accessoire',    desc: 'Acheter un équipement pour le chat.',            check: (s) => ['ownedHats', 'ownedCostumes', 'ownedCollars'].some(k => s.cat[k].some(id => id !== 'none')) },
       { id: 'cat_full',     icon: '🎀', name: 'Chat sur son 31',       desc: 'Équiper bonnet, costume et collier ensemble.',   check: (s) => s.cat.hat !== 'none' && s.cat.costume !== 'none' && s.cat.collar !== 'none' },
       { id: 'cat_prestige', icon: '🥇', name: 'Chat de Prestige',      desc: 'Posséder une variante Bronze, Argent ou Or.',    check: (s) => ['ownedHats', 'ownedCostumes', 'ownedCollars'].some(k => s.cat[k].some(id => id.includes('__'))) },
@@ -2502,8 +2515,6 @@
     }
 
     function createDefaultState() {
-      const effTimers = {};
-      for (const ef of EFFECTS) effTimers[ef.id] = 0;
       return {
         level: 1,
         rebirths: 0,
@@ -2526,9 +2537,6 @@
           savingsMult: 0, savingsCap: 0
         },
         powerups: { reviveTimer: 0, reviveLevelsLeft: 0, comboBoostTimer: 0, comboOverdriveTimer: 0, coinMagnetTimer: 0 },
-        effects: effTimers,
-        ownedPermEffects: [],
-        activePermEffect: null,
         hearthCoins: [],
         hearthCoinCooldown: 25,
         coinRainCooldown: 3600 + Math.random() * 82800,
@@ -2546,7 +2554,7 @@
           costume: 'none',
           collar: 'none'
         },
-        discounts: { globalSale: false, unitTarget: null, permEffectId: null },
+        discounts: { globalSale: false, unitTarget: null },
         negativeEvent: null,
         eventCooldown: 90,
         stats: {
@@ -2556,7 +2564,6 @@
           totalCoinsEarned: 0,
           totalCoinsSpent: 0,
           boostsUsed: 0,
-          tempEffectsUsed: 0,
           fireTouches: 0,
           eventsPaid: 0,
           eventsWaited: 0,
@@ -2657,6 +2664,73 @@
       el.textContent = `Dernière sauvegarde : ${hh}:${mm}:${ss}`;
     }
 
+    let pendingRefundNotice = null;
+
+    function processDeprecatedItemRefunds(p) {
+      if (!p || typeof p !== 'object') return false;
+      let totalRefund = 0;
+      const refundedNames = [];
+      for (const entry of DEPRECATED_ITEMS_REFUND) {
+        if (entry.source === 'ownedPermEffects') {
+          if (Array.isArray(p.ownedPermEffects) && p.ownedPermEffects.includes(entry.key)) {
+            const amt = Math.max(0, Math.round(entry.refund || 0));
+            if (amt > 0) {
+              totalRefund += amt;
+              refundedNames.push(`${entry.icon || '♻️'} ${entry.name}`);
+            }
+            p.ownedPermEffects = p.ownedPermEffects.filter(id => id !== entry.key);
+          }
+        } else if (entry.source === 'effects') {
+          if (p.effects && typeof p.effects === 'object' && Number(p.effects[entry.key]) > 0) {
+            const sec = Number(p.effects[entry.key]);
+            const per10 = Math.max(0, Math.round(entry.refundPer10s || entry.refund || 0));
+            const amt = Math.max(per10, Math.ceil(sec / 10) * per10);
+            if (amt > 0) {
+              totalRefund += amt;
+              refundedNames.push(`${entry.icon || '♻️'} ${entry.name}`);
+            }
+            delete p.effects[entry.key];
+          }
+        } else if (entry.source === 'upgrades') {
+          if (p.upgrades && typeof p.upgrades === 'object' && Number(p.upgrades[entry.key]) > 0) {
+            const lvl = Math.floor(Number(p.upgrades[entry.key]));
+            const amt = Math.max(0, Math.round(entry.refundFn ? entry.refundFn(lvl) : lvl * (entry.refund || 0)));
+            if (amt > 0) {
+              totalRefund += amt;
+              refundedNames.push(`${entry.icon || '♻️'} ${entry.name} (Niv. ${lvl})`);
+            }
+            delete p.upgrades[entry.key];
+          }
+        } else if (entry.source === 'cat') {
+          const ok = entry.ownedKey;
+          if (p.cat && ok && Array.isArray(p.cat[ok]) && p.cat[ok].includes(entry.key)) {
+            const amt = Math.max(0, Math.round(entry.refund || 0));
+            if (amt > 0) {
+              totalRefund += amt;
+              refundedNames.push(`${entry.icon || '♻️'} ${entry.name}`);
+            }
+            p.cat[ok] = p.cat[ok].filter(id => id !== entry.key);
+          }
+        }
+      }
+      if (totalRefund > 0) {
+        state.coins += totalRefund;
+        state.stats.totalCoinsEarned += totalRefund;
+        const preview = refundedNames.slice(0, 3).join(', ') + (refundedNames.length > 3 ? ` (+${refundedNames.length - 3})` : '');
+        recordPurchase('♻️', 'Remboursement items retirés', totalRefund, preview, 'profit');
+        pendingRefundNotice = { total: totalRefund, count: refundedNames.length, names: refundedNames, preview };
+        return true;
+      }
+      return false;
+    }
+
+    function flushPendingRefundNotice() {
+      if (!pendingRefundNotice) return;
+      const n = pendingRefundNotice;
+      pendingRefundNotice = null;
+      showToast(`♻️ Remboursement : +${fmtNum(n.total)} 🪙 (${n.count} item${n.count > 1 ? 's' : ''} retiré${n.count > 1 ? 's' : ''} : ${n.preview})`, "amber");
+    }
+
     function applyParsedState(p, computeOffline = true) {
       if (!p || typeof p !== 'object') return false;
       const def = createDefaultState();
@@ -2702,11 +2776,6 @@
         state.powerups.comboBoostTimer = safeNum(p.powerups.comboBoostTimer, 0, 0, 86400);
         state.powerups.comboOverdriveTimer = safeNum(p.powerups.comboOverdriveTimer, 0, 0, 86400);
         state.powerups.coinMagnetTimer = safeNum(p.powerups.coinMagnetTimer, 0, 0, 86400);
-      }
-      if (p.effects && typeof p.effects === 'object') {
-        for (const ef of EFFECTS) {
-          state.effects[ef.id] = safeNum(p.effects[ef.id], 0, 0, 86400);
-        }
       }
       const savMaxLoad = getSavingsMaxTotal();
       if (Array.isArray(p.savingsVaults)) {
@@ -2794,12 +2863,6 @@
           }));
       }
       state.catUnlocked = Boolean(p.catUnlocked || state.level >= 11 || state.rebirths >= 1);
-      if (Array.isArray(p.ownedPermEffects)) {
-        state.ownedPermEffects = p.ownedPermEffects.filter(id => EFFECTS.some(e => e.id === id));
-      }
-      if (typeof p.activePermEffect === 'string' && state.ownedPermEffects.includes(p.activePermEffect)) {
-        state.activePermEffect = p.activePermEffect;
-      }
       if (p.cat && typeof p.cat === 'object') {
         for (const slot of ['hat', 'costume', 'collar']) {
           const meta = CAT_SLOT_META[slot];
@@ -2826,7 +2889,6 @@
       if (p.discounts && typeof p.discounts === 'object') {
         state.discounts.globalSale = Boolean(p.discounts.globalSale);
         state.discounts.unitTarget = typeof p.discounts.unitTarget === 'string' ? p.discounts.unitTarget : null;
-        state.discounts.permEffectId = typeof p.discounts.permEffectId === 'string' ? p.discounts.permEffectId : null;
       }
       if (p.stats && typeof p.stats === 'object') {
         state.stats.currentAfkStreak = safeNum(p.stats.currentAfkStreak, 0, 0);
@@ -2835,7 +2897,6 @@
         state.stats.totalCoinsEarned = Math.floor(safeNum(p.stats.totalCoinsEarned, 0, 0));
         state.stats.totalCoinsSpent = Math.floor(safeNum(p.stats.totalCoinsSpent, 0, 0));
         state.stats.boostsUsed = Math.floor(safeNum(p.stats.boostsUsed, 0, 0));
-        state.stats.tempEffectsUsed = Math.floor(safeNum(p.stats.tempEffectsUsed, 0, 0));
         state.stats.fireTouches = Math.floor(safeNum(p.stats.fireTouches, 0, 0));
         state.stats.eventsPaid = Math.floor(safeNum(p.stats.eventsPaid, 0, 0));
         state.stats.eventsWaited = Math.floor(safeNum(p.stats.eventsWaited, 0, 0));
@@ -2844,6 +2905,7 @@
         state.stats.hearthCoinsCollected = Math.floor(safeNum(p.stats.hearthCoinsCollected, 0, 0));
         state.stats.coinRainsSeen = Math.floor(safeNum(p.stats.coinRainsSeen, 0, 0));
       }
+      processDeprecatedItemRefunds(p);
       return true;
     }
 
@@ -2859,7 +2921,13 @@
       if (raw) {
         try {
           const p = JSON.parse(raw);
-          if (applyParsedState(p, true)) return;
+          if (applyParsedState(p, true)) {
+            if (pendingRefundNotice) {
+              saveState();
+              setTimeout(flushPendingRefundNotice, 500);
+            }
+            return;
+          }
         } catch (e) {}
       }
       // Fallback automatique sur la copie de secours
@@ -2873,7 +2941,10 @@
           }
         }
       } catch (e) {}
-      if (usedBackup) {
+      if (pendingRefundNotice) {
+        saveState();
+        setTimeout(flushPendingRefundNotice, 500);
+      } else if (usedBackup) {
         setTimeout(() => showToast("💾 Sauvegarde restaurée depuis la copie de secours !", "amber"), 400);
       }
     }
@@ -2893,14 +2964,17 @@
             } catch (e) {}
             const diffSec = idbTs > 0 ? Math.min(getMaxOfflineSeconds(), (Date.now() - idbTs) / 1000) : 0;
             if (diffSec >= 2) applyOfflineProgress(diffSec);
+            if (pendingRefundNotice) saveState();
             renderUpgradesTab();
             renderBoostsTab();
+            renderSavingsPanel();
             renderCatTab();
             renderRebirthPanel();
             if (activeTab === 'evolution') renderEvolutionTab();
             updateHud();
             updateSaveStatusLabel();
-            showToast("💾 Sauvegarde récupérée depuis IndexedDB !", "amber");
+            if (pendingRefundNotice) flushPendingRefundNotice();
+            else showToast("💾 Sauvegarde récupérée depuis IndexedDB !", "amber");
           }
         }
       });
@@ -2928,9 +3002,6 @@
         achievements: state.achievements,
         upgrades: state.upgrades,
         powerups: state.powerups,
-        effects: state.effects,
-        ownedPermEffects: state.ownedPermEffects,
-        activePermEffect: state.activePermEffect,
         hearthCoins: state.hearthCoins,
         cat: state.cat,
         discounts: state.discounts,
@@ -2967,9 +3038,6 @@
       state.powerups.comboBoostTimer = Math.max(0, state.powerups.comboBoostTimer - clamped);
       state.powerups.comboOverdriveTimer = Math.max(0, state.powerups.comboOverdriveTimer - clamped);
       state.powerups.coinMagnetTimer = Math.max(0, state.powerups.coinMagnetTimer - clamped);
-      for (const k of Object.keys(state.effects)) {
-        if (state.effects[k] > 0) state.effects[k] = Math.max(0, state.effects[k] - clamped);
-      }
       if (state.negativeEvent) {
         state.negativeEvent.timer = Math.max(0, state.negativeEvent.timer - clamped);
         if (state.negativeEvent.timer <= 0) {
@@ -3259,19 +3327,6 @@
       };
     }
 
-    function getTempEffectCost() {
-      return Math.max(4, Math.round(10 * getDiscountFactor()));
-    }
-
-    function getPermEffectCost(id) {
-      const isPromo = state.discounts.permEffectId === id && !state.ownedPermEffects.includes(id);
-      return { normal: 50, final: isPromo ? 30 : 50, isPromo };
-    }
-
-    function isEffectActive(id) {
-      return (state.effects[id] || 0) > 0 || state.activePermEffect === id;
-    }
-
     function getReviveMaxLevels() { return 1 + (state.upgrades.reviveMaxLevels || 0); }
     function getReviveDuration() { return 10 + 5 * (state.upgrades.reviveDuration || 0); }
     function getReviveDuplicator() { return 1 + (state.upgrades.reviveMult || 0); }
@@ -3303,7 +3358,7 @@
     }
 
     function rollLevelDiscounts(forced = null) {
-      state.discounts = { globalSale: false, unitTarget: null, permEffectId: null };
+      state.discounts = { globalSale: false, unitTarget: null };
       const r = Math.random();
       if (forced === 'sales' || (!forced && r < 0.02)) {
         state.discounts.globalSale = true;
@@ -3323,14 +3378,6 @@
         state.discounts.unitTarget = pool[Math.floor(Math.random() * pool.length)];
         state.stats.promosSeen += 1;
         showToast("🏷️ Promotion rare (-40%) sur un article ce niveau !", "amber");
-      }
-
-      const unowned = EFFECTS.filter(e => isEffectUnlocked(e) && !state.ownedPermEffects.includes(e.id));
-      if (unowned.length > 0 && (forced === 'perm' || (!forced && Math.random() < 0.25))) {
-        const pick = unowned[Math.floor(Math.random() * unowned.length)];
-        state.discounts.permEffectId = pick.id;
-        state.stats.promosSeen += 1;
-        showToast(`✨ Promo Effet Permanent : ${pick.name} à 30 🪙 !`, "amber");
       }
       renderUpgradesTab();
       renderBoostsTab();
@@ -3394,16 +3441,9 @@
 
     const sparks = [];
     const snowWindow = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 1.4, s: 0.04 + Math.random() * 0.05 }));
-    const goldRain = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.04, vy: 0.14 + Math.random() * 0.12, p: Math.random() * 6.28 }));
-    const screenSnow = Array.from({ length: 38 }, () => ({ x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2, vy: 0.08 + Math.random() * 0.1, d: Math.random() * 6.28 }));
-    const screenStars = [];
-    const bokehOrbs = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), r: 14 + Math.random() * 22, vx: (Math.random() - 0.5) * 0.03, vy: -0.02 - Math.random() * 0.03 }));
     const roomFireflies = Array.from({ length: 14 }, () => ({ x: 0.08 + Math.random() * 0.84, y: 0.14 + Math.random() * 0.62, p: Math.random() * 6.28, s: 0.5 + Math.random() * 0.9, r: 1.2 + Math.random() * 1.3 }));
     const starDust = Array.from({ length: 24 }, () => ({ x: Math.random(), y: 0.06 + Math.random() * 0.72, p: Math.random() * 6.28, r: 0.9 + Math.random() * 1.4 }));
     const phoenixFeathers = Array.from({ length: 8 }, () => ({ x: 0.24 + Math.random() * 0.52, y: Math.random(), p: Math.random() * 6.28, vy: 0.04 + Math.random() * 0.05, rot: Math.random() * 6.28 }));
-    const emberStorm = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.2, vx: (Math.random() - 0.5) * 0.08, vy: 0.16 + Math.random() * 0.18, p: Math.random() * 6.28 }));
-    const sakuraPetals = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), r: 3.2 + Math.random() * 2.4, vx: -0.04 - Math.random() * 0.04, vy: 0.07 + Math.random() * 0.06, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4 }));
-    const crystalRain = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), r: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 0.02, vy: 0.16 + Math.random() * 0.14, p: Math.random() * 6.28 }));
 
     function resizeHearth() {
       const rect = hearthCanvas.parentElement.getBoundingClientRect();
@@ -5473,7 +5513,7 @@
 
       const L = state.level;
       const isRevived = state.powerups.reviveTimer > 0;
-      const rainbowOn = isEffectActive('rainbow_flame');
+      const rainbowOn = false;
       const hue = (t * 95) % 360;
       const negId = state.negativeEvent ? state.negativeEvent.id : null;
       const flicker = Math.sin(t * 7.2) * 0.04 + Math.sin(t * 12.8) * 0.025;
@@ -5493,184 +5533,6 @@
       drawForegroundRugAndCat(hctx, t, g);
       drawFlamesAndMysticFire(hctx, t, g);
       drawHearthCoins(hctx, t, g);
-
-      // Effets Écran
-      if (isEffectActive('aurora')) {
-        const fade = state.activePermEffect === 'aurora' ? 1 : Math.min(1, state.effects.aurora / 1.4);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (let b = 0; b < 3; b++) {
-          const yb = h * (0.14 + b * 0.1);
-          const g = hctx.createLinearGradient(0, yb - 30, 0, yb + 70);
-          const col = b === 0 ? `rgba(16,185,129,${0.32 * fade})` : (b === 1 ? `rgba(56,189,248,${0.26 * fade})` : `rgba(217,70,239,${0.22 * fade})`);
-          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-          hctx.fillStyle = g;
-          hctx.beginPath(); hctx.moveTo(0, yb);
-          for (let x = 0; x <= w; x += 24) hctx.lineTo(x, yb + Math.sin(x * 0.018 + t * (1.3 + b * 0.3) + b * 2) * 16);
-          hctx.lineTo(w, yb + 80); hctx.lineTo(0, yb + 80); hctx.closePath(); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('gold_rain')) {
-        const fade = state.activePermEffect === 'gold_rain' ? 1 : Math.min(1, state.effects.gold_rain / 1.2);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (const p of goldRain) {
-          const tw = 0.5 + 0.5 * Math.sin(t * 7 + p.p);
-          hctx.fillStyle = `rgba(253,224,71,${(0.45 + tw * 0.55) * fade})`;
-          hctx.beginPath(); hctx.arc(p.x * w, p.y * h, Math.max(1, p.r), 0, Math.PI * 2); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('cosy_snow')) {
-        const fade = state.activePermEffect === 'cosy_snow' ? 1 : Math.min(1, state.effects.cosy_snow / 1.2);
-        hctx.fillStyle = `rgba(240,249,255,${0.85 * fade})`;
-        for (const s of screenSnow) {
-          hctx.beginPath();
-          hctx.arc(((s.x + Math.sin(t * 1.4 + s.d) * 0.02 + 1) % 1) * w, s.y * h, Math.max(1, s.r), 0, Math.PI * 2);
-          hctx.fill();
-        }
-      }
-      if (isEffectActive('shooting_stars') || screenStars.length > 0) {
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (const st of screenStars) {
-          const g = hctx.createLinearGradient(st.x * w, st.y * h, (st.x - st.vx * 0.2) * w, (st.y - st.vy * 0.2) * h);
-          g.addColorStop(0, `rgba(255,251,235,${st.life})`); g.addColorStop(1, 'rgba(251,191,36,0)');
-          hctx.strokeStyle = g; hctx.lineWidth = 2.2; hctx.lineCap = 'round';
-          hctx.beginPath(); hctx.moveTo(st.x * w, st.y * h); hctx.lineTo((st.x - st.vx * 0.2) * w, (st.y - st.vy * 0.2) * h); hctx.stroke();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('solar_bokeh')) {
-        const fade = state.activePermEffect === 'solar_bokeh' ? 1 : Math.min(1, state.effects.solar_bokeh / 1.4);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (const b of bokehOrbs) {
-          const br = Math.max(2, b.r);
-          const g = hctx.createRadialGradient(b.x * w, b.y * h, 1, b.x * w, b.y * h, br);
-          g.addColorStop(0, `rgba(254,240,138,${0.32 * fade})`); g.addColorStop(1, 'rgba(245,158,11,0)');
-          hctx.fillStyle = g; hctx.beginPath(); hctx.arc(b.x * w, b.y * h, br, 0, Math.PI * 2); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('ember_storm')) {
-        const fade = state.activePermEffect === 'ember_storm' ? 1 : Math.min(1, state.effects.ember_storm / 1.2);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (const e of emberStorm) {
-          const ex = ((e.x + Math.sin(t * 2.5 + e.p) * 0.03 + 1) % 1) * w;
-          const ey = e.y * h;
-          const tw = 0.55 + 0.45 * Math.sin(t * 9 + e.p);
-          hctx.fillStyle = `rgba(251,146,60,${0.75 * tw * fade})`;
-          hctx.beginPath(); hctx.arc(ex, ey, Math.max(1.2, e.r), 0, Math.PI * 2); hctx.fill();
-          hctx.fillStyle = `rgba(254,240,138,${0.6 * tw * fade})`;
-          hctx.beginPath(); hctx.arc(ex, ey, Math.max(0.6, e.r * 0.45), 0, Math.PI * 2); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('sakura_petals')) {
-        const fade = state.activePermEffect === 'sakura_petals' ? 1 : Math.min(1, state.effects.sakura_petals / 1.2);
-        hctx.save();
-        for (const p of sakuraPetals) {
-          const px = ((p.x + Math.sin(t * 1.6 + p.rot) * 0.025 + 1) % 1) * w;
-          const py = p.y * h;
-          hctx.save();
-          hctx.translate(px, py);
-          hctx.rotate(p.rot);
-          hctx.fillStyle = `rgba(251, 182, 206, ${0.82 * fade})`;
-          hctx.beginPath();
-          hctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
-          hctx.fill();
-          hctx.restore();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('cosmic_nebula')) {
-        const fade = state.activePermEffect === 'cosmic_nebula' ? 1 : Math.min(1, state.effects.cosmic_nebula / 1.4);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (let i = 0; i < 3; i++) {
-          const nx = w * (0.22 + i * 0.28) + Math.sin(t * 0.45 + i * 2) * 28;
-          const ny = h * (0.20 + (i % 2) * 0.14) + Math.cos(t * 0.35 + i) * 16;
-          const nr = Math.max(40, Math.min(w, h) * 0.36);
-          const ng = hctx.createRadialGradient(nx, ny, 4, nx, ny, nr);
-          const col = i === 0 ? `rgba(168,85,247,${0.32 * fade})` : (i === 1 ? `rgba(56,189,248,${0.25 * fade})` : `rgba(236,72,153,${0.24 * fade})`);
-          ng.addColorStop(0, col); ng.addColorStop(1, 'rgba(0,0,0,0)');
-          hctx.fillStyle = ng; hctx.beginPath(); hctx.arc(nx, ny, nr, 0, Math.PI * 2); hctx.fill();
-        }
-        hctx.fillStyle = `rgba(243,232,255,${0.75 * fade})`;
-        for (const sd of starDust) {
-          const tw = 0.4 + 0.6 * Math.sin(t * 3.8 + sd.p);
-          hctx.globalAlpha = tw * fade;
-          hctx.beginPath(); hctx.arc(sd.x * w, sd.y * h, Math.max(0.8, sd.r), 0, Math.PI * 2); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('crystal_rain')) {
-        const fade = state.activePermEffect === 'crystal_rain' ? 1 : Math.min(1, state.effects.crystal_rain / 1.2);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        for (const c of crystalRain) {
-          const cxp = c.x * w, cyp = c.y * h;
-          const tw = 0.55 + 0.45 * Math.sin(t * 6 + c.p);
-          hctx.fillStyle = `rgba(125,211,252,${0.75 * tw * fade})`;
-          hctx.beginPath();
-          hctx.moveTo(cxp, cyp - c.r * 1.4);
-          hctx.lineTo(cxp + c.r * 0.75, cyp);
-          hctx.lineTo(cxp, cyp + c.r * 1.4);
-          hctx.lineTo(cxp - c.r * 0.75, cyp);
-          hctx.closePath(); hctx.fill();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('phoenix_halo')) {
-        const fade = state.activePermEffect === 'phoenix_halo' ? 1 : Math.min(1, state.effects.phoenix_halo / 1.4);
-        hctx.save(); hctx.globalCompositeOperation = 'screen';
-        const pr = Math.max(45, Math.min(w, h) * 0.42);
-        const pg = hctx.createRadialGradient(cx, baseFireY - 22 * s, 8, cx, baseFireY - 22 * s, pr);
-        pg.addColorStop(0, `rgba(254,240,138,${0.28 * fade})`);
-        pg.addColorStop(0.55, `rgba(249,115,22,${0.22 * fade})`);
-        pg.addColorStop(1, 'rgba(220,38,38,0)');
-        hctx.fillStyle = pg; hctx.beginPath(); hctx.arc(cx, baseFireY - 22 * s, pr, 0, Math.PI * 2); hctx.fill();
-        for (const pf of phoenixFeathers) {
-          const fx = pf.x * w + Math.sin(t * 2 + pf.p) * 14;
-          const fy = pf.y * h;
-          hctx.save();
-          hctx.translate(fx, fy);
-          hctx.rotate(pf.rot);
-          hctx.fillStyle = `rgba(251,191,36,${0.78 * fade})`;
-          hctx.beginPath(); hctx.ellipse(0, 0, 6.5, 2.2, 0, 0, Math.PI * 2); hctx.fill();
-          hctx.restore();
-        }
-        hctx.restore();
-      }
-      if (isEffectActive('celestial_eclipse')) {
-        const fade = state.activePermEffect === 'celestial_eclipse' ? 1 : Math.min(1, state.effects.celestial_eclipse / 1.4);
-        hctx.save();
-        const ex = cx, ey = h * 0.19;
-        const er = Math.max(18, Math.min(w, h) * 0.085);
-        hctx.globalCompositeOperation = 'screen';
-        const cg = hctx.createRadialGradient(ex, ey, er * 0.85, ex, ey, er * 2.9);
-        cg.addColorStop(0, `rgba(254,240,138,${0.85 * fade})`);
-        cg.addColorStop(0.35, `rgba(245,158,11,${0.42 * fade})`);
-        cg.addColorStop(0.7, `rgba(168,85,247,${0.22 * fade})`);
-        cg.addColorStop(1, 'rgba(0,0,0,0)');
-        hctx.fillStyle = cg;
-        hctx.beginPath(); hctx.arc(ex, ey, er * 2.9, 0, Math.PI * 2); hctx.fill();
-        // Rayons d'éclipse tournants
-        hctx.strokeStyle = `rgba(253,224,71,${0.45 * fade})`;
-        hctx.lineWidth = 1.6;
-        for (let i = 0; i < 12; i++) {
-          const a = t * 0.25 + (i * Math.PI * 2) / 12;
-          const len = er * (1.45 + 0.3 * Math.sin(t * 2 + i));
-          hctx.beginPath();
-          hctx.moveTo(ex + Math.cos(a) * er * 1.02, ey + Math.sin(a) * er * 1.02);
-          hctx.lineTo(ex + Math.cos(a) * len, ey + Math.sin(a) * len);
-          hctx.stroke();
-        }
-        // Disque lunaire sombre au centre
-        hctx.globalCompositeOperation = 'source-over';
-        hctx.fillStyle = `rgba(10, 6, 18, ${0.92 * fade})`;
-        hctx.beginPath(); hctx.arc(ex, ey, er * 0.92, 0, Math.PI * 2); hctx.fill();
-        hctx.strokeStyle = `rgba(254,240,138,${0.9 * fade})`;
-        hctx.lineWidth = 1.8;
-        hctx.stroke();
-        hctx.restore();
-      }
 
       // Effets négatifs visuels
       if (negId === 'cold_draft') {
@@ -5774,50 +5636,6 @@
       audio.chime(true);
       saveState();
       renderUpgradesTab();
-      renderBoostsTab();
-    }
-
-    function buyTempEffect(id) {
-      const item = EFFECTS.find(e => e.id === id);
-      if (!item) return;
-      if (!isEffectUnlocked(item)) { showToast(`🔒 Nécessite Rebirth ${item.minRebirth}`, "red"); return; }
-      const cost = getTempEffectCost();
-      if (state.coins < cost) { showToast("Pas assez de pièces 🪙", "red"); return; }
-      state.coins -= cost;
-      state.stats.totalCoinsSpent += cost;
-      state.stats.tempEffectsUsed += 1;
-      recordPurchase(item.icon, item.name, -cost, 'Effet 10s', 'buy');
-      const active = (state.effects[id] || 0) > 0;
-      state.effects[id] = (state.effects[id] || 0) + 10;
-      audio.chime(false);
-      showToast(active ? `${item.icon} +10s cumulé (${Math.ceil(state.effects[id])}s)` : `${item.icon} ${item.name} (+10s)`, "amber");
-      saveState();
-      renderBoostsTab();
-    }
-
-    function buyOrTogglePermEffect(id) {
-      const item = EFFECTS.find(e => e.id === id);
-      if (!item) return;
-      if (!isEffectUnlocked(item)) { showToast(`🔒 Nécessite Rebirth ${item.minRebirth}`, "red"); return; }
-      if (state.ownedPermEffects.includes(id)) {
-        state.activePermEffect = (state.activePermEffect === id) ? null : id;
-        audio.chime(false);
-        showToast(state.activePermEffect ? `${item.icon} ${item.name} activé` : "🔥 Effet permanent désactivé", "amber");
-        saveState();
-        renderBoostsTab();
-        return;
-      }
-      const price = getPermEffectCost(id).final;
-      if (state.coins < price) { showToast("Pas assez de pièces 🪙", "red"); return; }
-      state.coins -= price;
-      state.stats.totalCoinsSpent += price;
-      recordPurchase(item.icon, item.name, -price, 'Effet permanent', 'buy');
-      state.ownedPermEffects.push(id);
-      state.activePermEffect = id;
-      if (state.discounts.permEffectId === id) state.discounts.permEffectId = null;
-      audio.chime(true);
-      showToast(`✨ ${item.name} débloqué définitivement !`, "amber");
-      saveState();
       renderBoostsTab();
     }
 
@@ -5925,7 +5743,7 @@
         <p style="margin-bottom:8px;">Passer au <strong style="color:#d8b4fe;">Rebirth ${nextR} / ${MAX_REBIRTHS}</strong> ?</p>
         ${modeHtml}
         <p style="margin-bottom:6px;"><strong style="color:#86efac;">✓ Bonus permanent :</strong> Pièces gagnées <strong>×${curMult} → ×${nextMult}</strong> (+25%) • Rattrapage AFK max <strong>${curAfkH}h → ${nextAfkH}h</strong> (+${REBIRTH_OFFLINE_HOURS_BONUS}h).</p>
-        <p style="margin-bottom:6px;"><strong style="color:#86efac;">✓ Conservés :</strong> Le chat et toutes ses tenues (bonnets, costumes, colliers), votre Coffre d'Épargne (solde et améliorations), vos effets permanents et vos statistiques cumulées.</p>
+        <p style="margin-bottom:6px;"><strong style="color:#86efac;">✓ Conservés :</strong> Le chat et toutes ses tenues (bonnets, costumes, colliers), votre Coffre d'Épargne (solde et améliorations) et vos statistiques cumulées.</p>
         <p style="margin-bottom:4px;"><strong style="color:#fca5a5;">✕ Réinitialisés :</strong> Niveau (→ 1), XP, pièces, améliorations, combos et boosts actifs.</p>
         ${unlockHtml}
       `;
@@ -5958,10 +5776,9 @@
       };
       state.catUnlocked = true;
       state.powerups = { reviveTimer: 0, reviveLevelsLeft: 0, comboBoostTimer: 0, comboOverdriveTimer: 0, coinMagnetTimer: 0 };
-      for (const k of Object.keys(state.effects)) state.effects[k] = 0;
       state.hearthCoins = [];
       state.hearthCoinCooldown = getCoinSpawnInterval().min;
-      state.discounts = { globalSale: false, unitTarget: null, permEffectId: null };
+      state.discounts = { globalSale: false, unitTarget: null };
       state.negativeEvent = null;
       state.eventCooldown = 90;
       coinRain = null;
@@ -5975,6 +5792,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       renderRebirthPanel();
       if (activeTab === 'evolution') renderEvolutionTab();
@@ -6050,7 +5868,7 @@
             audio.chime(false);
             showToast(`${meta.icon} ${meta.name} : +${fmtNum(totalGain)} 🪙 gagnés ! Ouvert ${SAVINGS_OPEN_SEC}s.`, "amber");
             saveState();
-            if (activeTab === 'upgrades' && activeUpgradesSubTab === 'savings') renderSavingsPanel();
+            if (activeTab === 'bank') renderSavingsPanel();
           }
         } else {
           vault.phase = 'open';
@@ -6067,7 +5885,7 @@
               vault.cycleStart = vault.balance;
               vault.cycleTarget = vault.balance + pot;
               saveState();
-              if (activeTab === 'upgrades' && activeUpgradesSubTab === 'savings') renderSavingsPanel();
+              if (activeTab === 'bank') renderSavingsPanel();
             } else {
               vault.timer = 0;
             }
@@ -6098,7 +5916,7 @@
         state.market.timer -= MARKET_TICK_SEC;
         stepMarketPrice();
         saveState();
-        if (activeTab === 'upgrades' && activeUpgradesSubTab === 'savings') {
+        if (activeTab === 'bank') {
           renderMarketPanel();
         }
       }
@@ -6169,10 +5987,6 @@
       const cap = getComboCap();
       if (state.comboCount > cap) state.comboCount = cap;
 
-      for (const k of Object.keys(state.effects)) {
-        if (state.effects[k] > 0) state.effects[k] = Math.max(0, state.effects[k] - realDt);
-      }
-
       if (state.negativeEvent) {
         state.negativeEvent.timer = Math.max(0, state.negativeEvent.timer - realDt);
         if (state.negativeEvent.timer <= 0) {
@@ -6197,7 +6011,7 @@
         sparks[i].life -= sparks[i].decay * realDt;
         if (sparks[i].life <= 0) sparks.splice(i, 1);
       }
-      if (state.level >= 97 || isEffectActive('phoenix_halo')) {
+      if (state.level >= 97) {
         for (const pf of phoenixFeathers) {
           pf.y -= pf.vy * realDt;
           pf.rot += 0.7 * realDt;
@@ -6205,44 +6019,6 @@
         }
       }
       for (const f of snowWindow) f.y = (f.y + f.s * realDt) % 1;
-      if (isEffectActive('gold_rain')) {
-        for (const p of goldRain) { p.y = (p.y + p.vy * realDt) % 1; p.x = (p.x + p.vx * realDt + 1) % 1; }
-      }
-      if (isEffectActive('cosy_snow')) {
-        for (const s of screenSnow) s.y = (s.y + s.vy * realDt) % 1;
-      }
-      if (isEffectActive('shooting_stars') && Math.random() < realDt * 3.0 && screenStars.length < 30) {
-        screenStars.push({ x: 0.35 + Math.random() * 0.65, y: Math.random() * 0.45, vx: -(0.7 + Math.random() * 0.4), vy: 0.45 + Math.random() * 0.3, life: 1 });
-      }
-      for (let i = screenStars.length - 1; i >= 0; i--) {
-        screenStars[i].x += screenStars[i].vx * realDt;
-        screenStars[i].y += screenStars[i].vy * realDt;
-        screenStars[i].life -= realDt * 1.3;
-        if (screenStars[i].life <= 0) screenStars.splice(i, 1);
-      }
-      if (isEffectActive('solar_bokeh')) {
-        for (const b of bokehOrbs) { b.x = (b.x + b.vx * realDt + 1) % 1; b.y = (b.y + b.vy * realDt + 1) % 1; }
-      }
-      if (isEffectActive('ember_storm')) {
-        for (const e of emberStorm) {
-          e.y -= e.vy * realDt;
-          e.x = (e.x + e.vx * realDt + 1) % 1;
-          if (e.y < -0.05) { e.y = 1.05; e.x = Math.random(); }
-        }
-      }
-      if (isEffectActive('sakura_petals')) {
-        for (const p of sakuraPetals) {
-          p.y = (p.y + p.vy * realDt) % 1;
-          p.x = (p.x + p.vx * realDt + 1) % 1;
-          p.rot += p.vr * realDt;
-        }
-      }
-      if (isEffectActive('crystal_rain')) {
-        for (const c of crystalRain) {
-          c.y = (c.y + c.vy * realDt) % 1;
-          c.x = (c.x + c.vx * realDt + 1) % 1;
-        }
-      }
 
       if (state.pauseTimer > 0) {
         state.pauseTimer = Math.max(0, state.pauseTimer - realDt);
@@ -6405,9 +6181,6 @@
       if (state.powerups.comboBoostTimer > 0) badges.push(`⚡ Combo+ • ${Math.ceil(state.powerups.comboBoostTimer)}s`);
       if (state.powerups.comboOverdriveTimer > 0) badges.push(`🌟 Limite+ • ${Math.ceil(state.powerups.comboOverdriveTimer)}s`);
       if (state.powerups.coinMagnetTimer > 0) badges.push(`🧲 Aimant • ${Math.ceil(state.powerups.coinMagnetTimer)}s`);
-      for (const ef of EFFECTS) {
-        if (state.effects[ef.id] > 0) badges.push(`${ef.short} • ${Math.ceil(state.effects[ef.id])}s`);
-      }
       const bHtml = badges.map(b => `<span class="active-badge">${b}</span>`).join('');
       const bEl = document.getElementById('active-badges');
       if (bEl.dataset.last !== bHtml) {
@@ -6428,10 +6201,9 @@
         }
       }
       checkAchievements();
-      const hasUpgP = state.discounts.globalSale || (state.discounts.unitTarget && state.discounts.unitTarget.startsWith('upg:'));
-      const hasBstP = state.discounts.globalSale || (state.discounts.unitTarget && state.discounts.unitTarget.startsWith('pow:')) || Boolean(state.discounts.permEffectId);
+      const hasUpgP = state.discounts.globalSale || (state.discounts.unitTarget && (state.discounts.unitTarget.startsWith('upg:') || state.discounts.unitTarget.startsWith('pow:')));
       const dotU = document.getElementById('dot-upgrades');
-      const dotB = document.getElementById('dot-boosts');
+      const dotBank = document.getElementById('dot-bank');
       const dotC = document.getElementById('dot-cat');
       const dotE = document.getElementById('dot-evolution');
       const claimableChal = countClaimableChallenges();
@@ -6442,8 +6214,10 @@
       }
       dotU.classList.toggle('visible', Boolean(hasUpgP || claimableChal > 0));
       dotU.classList.toggle('sales', state.discounts.globalSale);
-      dotB.classList.toggle('visible', Boolean(hasBstP));
-      dotB.classList.toggle('sales', state.discounts.globalSale);
+      if (dotBank) {
+        const hasProfit = state.market && state.market.diamonds > 0 && state.market.price > state.market.avgCost;
+        dotBank.classList.toggle('visible', Boolean(hasProfit));
+      }
       const catOk = isCatUnlocked();
       const catNavBtn = document.querySelector('#bottom-nav .nav-tab[data-tab="cat"]');
       if (catNavBtn) {
@@ -6471,7 +6245,7 @@
       dbgBtn.textContent = state.debugPermanent ? 'Actif' : 'Activer';
       dbgBtn.classList.toggle('active', state.debugPermanent);
 
-      if (activeTab === 'upgrades' && activeUpgradesSubTab === 'savings') {
+      if (activeTab === 'bank') {
         const cap = getSavingsCap();
         const surplus = getSavingsSurplus();
         const maxTotal = getSavingsMaxTotal();
@@ -6570,18 +6344,6 @@
         const rstBtn = document.getElementById('btn-reset-challenges');
         if (rstBtn) rstBtn.classList.toggle('disabled', state.coins < CHALLENGE_REROLL_COST);
         if (needsRerender) renderChallengesPanel();
-      }
-
-      if (activeTab === 'boosts') {
-        document.querySelectorAll('[data-eff-timer]').forEach(el => {
-          const rem = Math.ceil(state.effects[el.dataset.effTimer] || 0);
-          if (rem > 0) {
-            el.textContent = `${rem}s`;
-            el.style.display = '';
-          } else {
-            el.style.display = 'none';
-          }
-        });
       }
 
       if (activeTab === 'evolution') {
@@ -7093,7 +6855,7 @@
     }
 
     function renderUpgradesTab() {
-      renderSavingsPanel();
+      renderBoostsTab();
       renderChallengesPanel();
       const list = document.getElementById('upgrades-list');
       const u = state.upgrades;
@@ -7103,7 +6865,7 @@
 
       const items = [
         { id: 'xpRate', icon: '🔥', title: 'Foyer Ardent', tag: `Niv. ${u.xpRate}`, desc: `XP/s permanent : <strong>+${u.xpRate * 20}%</strong> → <strong>+${(u.xpRate + 1) * 20}%</strong>`, info: getUpgradeCost('xpRate'), maxed: false },
-        { id: 'discount', icon: '🪙', title: 'Souffle Économe', tag: `Niv. ${u.discount}/10`, desc: `Coût boosts & effets 10s : <strong>-${u.discount * 6}%</strong> → <strong>-${Math.min(60, (u.discount + 1) * 6)}%</strong>`, info: getUpgradeCost('discount'), maxed: u.discount >= UPGRADE_META.discount.maxLv },
+        { id: 'discount', icon: '🪙', title: 'Souffle Économe', tag: `Niv. ${u.discount}/10`, desc: `Coût des power-ups : <strong>-${u.discount * 6}%</strong> → <strong>-${Math.min(60, (u.discount + 1) * 6)}%</strong>`, info: getUpgradeCost('discount'), maxed: u.discount >= UPGRADE_META.discount.maxLv },
         { id: 'power', icon: '⚡', title: 'Braises Surpuissantes', tag: `Niv. ${u.power}`, warn: '+25% Puissance / +30% Coût', desc: `Puissance boosts : <strong>×${getPowerMult().toFixed(2)}</strong> → <strong>×${(1 + 0.25 * (u.power + 1)).toFixed(2)}</strong><br>Coût boosts : <strong>+${u.power * 30}%</strong> → <strong>+${(u.power + 1) * 30}%</strong>`, info: getUpgradeCost('power'), maxed: false },
         {
           id: 'reviveMaxLevels', icon: '🔥', title: 'Flamme Tenace',
@@ -7199,7 +6961,7 @@
 
     function renderBoostsTab() {
       const pList = document.getElementById('boosts-powerups-list');
-      const eList = document.getElementById('boosts-effects-list');
+      if (!pList) return;
       const pm = getPowerMult();
 
       const revDur = getReviveDuration();
@@ -7235,52 +6997,7 @@
           </div>`;
       }).join('');
 
-      const tPrice = getTempEffectCost();
-      eList.innerHTML = EFFECTS.map(ef => {
-        const unlocked = isEffectUnlocked(ef);
-        const rem = Math.ceil(state.effects[ef.id] || 0);
-        const owned = state.ownedPermEffects.includes(ef.id);
-        const isOn = state.activePermEffect === ef.id;
-        const pInfo = getPermEffectCost(ef.id);
-        const canT = unlocked && state.coins >= tPrice;
-        const canP = unlocked && (owned || state.coins >= pInfo.final);
-
-        const rTag = ef.minRebirth > 0
-          ? (unlocked ? `<span class="tag rebirth">♻️ R${ef.minRebirth}</span>` : `<span class="tag lock">🔒 Rebirth ${ef.minRebirth}</span>`)
-          : '';
-
-        let pCls = 'btn-eff ';
-        let pLbl = '';
-        if (!unlocked) {
-          pCls += 'perm-off disabled';
-          pLbl = `🔒 Rebirth ${ef.minRebirth}`;
-        } else if (owned) {
-          pCls += isOn ? 'perm-on' : 'perm-off';
-          pLbl = isOn ? '✅ Actif (Désactiver)' : 'Activer (Permanent)';
-        } else {
-          pCls += (pInfo.isPromo ? 'perm-promo' : 'perm-buy') + (canP ? '' : ' disabled');
-          pLbl = pInfo.isPromo ? 'Permanent : <span class="price-old">50</span>30 🪙' : 'Permanent : 50 🪙';
-        }
-
-        return `
-          <div class="card" style="${unlocked ? '' : 'opacity:0.72;'}">
-            <div class="card-row">
-              <div class="card-icon">${unlocked ? ef.icon : '🔒'}</div>
-              <div class="card-info">
-                <div class="card-title"><span>${ef.name}</span>${rTag}<span class="tag" data-eff-timer="${ef.id}"${rem > 0 ? '' : ' style="display:none;"'}>${rem}s</span>${unlocked && pInfo.isPromo ? '<span class="tag promo">PROMO 30 🪙</span>' : ''}</div>
-                <div class="card-desc">${ef.desc}</div>
-              </div>
-            </div>
-            <div class="effect-actions">
-              <button type="button" data-eff-t="${ef.id}" class="btn-eff temp ${canT ? '' : 'disabled'}">${unlocked ? `10s : ${tPrice} 🪙` : `🔒 Rebirth ${ef.minRebirth}`}</button>
-              <button type="button" data-eff-p="${ef.id}" class="${pCls}">${pLbl}</button>
-            </div>
-          </div>`;
-      }).join('');
-
       pList.querySelectorAll('[data-pow]').forEach(b => b.addEventListener('click', () => buyPowerup(b.dataset.pow)));
-      eList.querySelectorAll('[data-eff-t]').forEach(b => b.addEventListener('click', () => buyTempEffect(b.dataset.effT)));
-      eList.querySelectorAll('[data-eff-p]').forEach(b => b.addEventListener('click', () => buyOrTogglePermEffect(b.dataset.effP)));
     }
 
     function renderCatTab() {
@@ -7450,7 +7167,7 @@
       badge.textContent = `Rebirth ${r} / ${MAX_REBIRTHS}`;
 
       if (r >= MAX_REBIRTHS) {
-        desc.innerHTML = `🏆 <strong>Rebirth maximum atteint !</strong> Bonus pièces : <strong>×${mult}</strong> • Rattrapage AFK max : <strong>${afkH}h</strong>. Tous les effets d'écran et costumes du chat sont débloqués !`;
+        desc.innerHTML = `🏆 <strong>Rebirth maximum atteint !</strong> Bonus pièces : <strong>×${mult}</strong> • Rattrapage AFK max : <strong>${afkH}h</strong>. Tous les costumes du chat sont débloqués !`;
         btn.className = 'btn-rebirth disabled';
         btn.textContent = `🏆 Rebirth MAX (${MAX_REBIRTHS} / ${MAX_REBIRTHS})`;
       } else {
@@ -7525,8 +7242,6 @@
         Object.values(state.upgrades).reduce((a, b) => a + (Number(b) || 0), 0)
       );
       document.getElementById('stat-boosts-used').textContent = String(state.stats.boostsUsed);
-      document.getElementById('stat-temp-effects').textContent = String(state.stats.tempEffectsUsed);
-      document.getElementById('stat-perm-effects').textContent = `${state.ownedPermEffects.length} / ${EFFECTS.length}`;
 
       document.getElementById('stat-fire-touches').textContent = String(state.stats.fireTouches);
       document.getElementById('stat-events').textContent = `${state.stats.eventsPaid + state.stats.eventsWaited} (${state.stats.eventsPaid}p / ${state.stats.eventsWaited}a)`;
@@ -7716,7 +7431,7 @@
     let sheetState = 'mid';
     const TAB_LABELS = {
       upgrades: 'Améliorations',
-      boosts: 'Boost & Effets',
+      bank: 'Banque & Bourse',
       cat: 'Chat du Foyer',
       evolution: 'Évolution & Rebirth',
       settings: 'Paramètres'
@@ -7730,7 +7445,7 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + activeTab));
       if (sheetState === 'min') setSheetState('mid');
       if (activeTab === 'upgrades') renderUpgradesTab();
-      if (activeTab === 'boosts') renderBoostsTab();
+      if (activeTab === 'bank') renderSavingsPanel();
       if (activeTab === 'cat') { renderCatTab(); if (isCatUnlocked()) drawCatPreview(performance.now() / 1000); }
       if (activeTab === 'evolution') requestAnimationFrame(renderEvolutionTab);
     }
@@ -7971,28 +7686,18 @@
         });
       }
 
-      // Sous-onglets Améliorations (Permanentes / Épargne / Défis du moment)
+      // Sous-onglets Améliorations (Permanentes / Power-ups / Défis du moment)
       document.querySelectorAll('#tab-upgrades .sub-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sub = btn.dataset.upgSubtab;
           activeUpgradesSubTab = sub;
           document.querySelectorAll('#tab-upgrades .sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
           document.getElementById('upgrades-permanent-view').style.display = sub === 'permanent' ? 'block' : 'none';
-          document.getElementById('upgrades-savings-view').style.display = sub === 'savings' ? 'block' : 'none';
+          document.getElementById('upgrades-powerups-view').style.display = sub === 'powerups' ? 'block' : 'none';
           document.getElementById('upgrades-challenges-view').style.display = sub === 'challenges' ? 'block' : 'none';
-          if (sub === 'savings') renderSavingsPanel();
+          if (sub === 'powerups') renderBoostsTab();
           if (sub === 'challenges') renderChallengesPanel();
           updateHud();
-        });
-      });
-
-      // Sous-onglets Boost & Effets
-      document.querySelectorAll('#tab-boosts .sub-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sub = btn.dataset.subtab;
-          document.querySelectorAll('#tab-boosts .sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-          document.getElementById('boosts-powerups-list').style.display = sub === 'powerups' ? 'block' : 'none';
-          document.getElementById('boosts-effects-list').style.display = sub === 'effects' ? 'block' : 'none';
         });
       });
 
@@ -8207,12 +7912,14 @@
         saveState();
         renderUpgradesTab();
         renderBoostsTab();
+        renderSavingsPanel();
         renderCatTab();
         renderRebirthPanel();
         if (activeTab === 'evolution') renderEvolutionTab();
         updateHud();
         updateSaveStatusLabel();
-        showToast("✅ Sauvegarde importée avec succès !", "amber");
+        if (pendingRefundNotice) flushPendingRefundNotice();
+        else showToast("✅ Sauvegarde importée avec succès !", "amber");
         return true;
       };
 
@@ -8372,12 +8079,12 @@
           else if (act === 'coin_rain') triggerCoinRain(true);
           else if (act === 'promo_unit') rollLevelDiscounts('unit');
           else if (act === 'promo_sales') rollLevelDiscounts('sales');
-          else if (act === 'promo_perm') rollLevelDiscounts('perm');
           else if (act === 'neg_event') triggerNegativeEvent();
           syncDbgAfkMaxBtn();
           saveState();
           renderUpgradesTab();
           renderBoostsTab();
+          renderSavingsPanel();
           renderCatTab();
           renderRebirthPanel();
           updateHud();
@@ -8408,11 +8115,96 @@
         updateHud();
         renderUpgradesTab();
         renderBoostsTab();
+        renderSavingsPanel();
         renderCatTab();
         renderRebirthPanel();
         if (activeTab === 'evolution') renderEvolutionTab();
         showToast("Partie réinitialisée & Mode Debug désactivé !", "amber");
       });
+
+      // Installation PWA (Chrome / Web App)
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+      const installDesc = document.getElementById('install-app-desc');
+      const isAppInstalled = () =>
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+      const syncInstallBtn = () => {
+        if (!installBtn) return;
+        if (isAppInstalled()) {
+          installBtn.textContent = 'Installée';
+          installBtn.classList.remove('active');
+          installBtn.disabled = true;
+          installBtn.style.opacity = '0.55';
+          if (installDesc) installDesc.textContent = 'Application déjà installée sur cet appareil.';
+        } else if (deferredInstallPrompt) {
+          installBtn.textContent = 'Installer';
+          installBtn.classList.add('active');
+          installBtn.disabled = false;
+          installBtn.style.opacity = '';
+          if (installDesc) installDesc.textContent = 'Prêt à installer en 1 clic via Chrome.';
+        } else {
+          installBtn.textContent = 'Installer';
+          installBtn.classList.add('active');
+          installBtn.disabled = false;
+          installBtn.style.opacity = '';
+          if (installDesc) installDesc.textContent = "Ajouter Foyer AFK sur votre écran d'accueil (Chrome).";
+        }
+      };
+      syncInstallBtn();
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncInstallBtn();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        syncInstallBtn();
+        showToast("📲 Foyer AFK installée !", "amber");
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (isAppInstalled()) {
+            showToast("✅ Foyer AFK est déjà installée !", "amber");
+            return;
+          }
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            let res = null;
+            try { res = await deferredInstallPrompt.userChoice; } catch (err) {}
+            if (res && res.outcome === 'accepted') {
+              showToast("📲 Installation lancée…", "amber");
+            }
+            deferredInstallPrompt = null;
+            syncInstallBtn();
+            return;
+          }
+          if (location.protocol === 'file:') {
+            showToast("🌐 Ouvrez le jeu via HTTPS (ex. GitHub Pages) pour l'installation directe Chrome.", "amber");
+            return;
+          }
+          const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          if (isIOS) {
+            showToast("📲 Sur iOS : touchez Partager puis « Sur l'écran d'accueil ».", "amber");
+          } else {
+            showToast("📲 Dans Chrome : ouvrez le menu (⋮) → « Installer l'application ».", "amber");
+          }
+        });
+      }
+
+      if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        if (!document.querySelector('link[rel="manifest"]')) {
+          const mf = document.createElement('link');
+          mf.rel = 'manifest';
+          mf.href = './manifest.webmanifest';
+          document.head.appendChild(mf);
+        }
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
 
       window.addEventListener('resize', () => {
         resizeHearth();
@@ -8465,6 +8257,7 @@
       }
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       renderRebirthPanel();
       updateHud();

@@ -1,0 +1,20 @@
+{
+  "name": "Foyer AFK — Feu de Cheminée",
+  "short_name": "Foyer AFK",
+  "description": "Jeu idle mobile cosy dans une ambiance Chalet Hygge.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100805",
+  "theme_color": "#100805",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
