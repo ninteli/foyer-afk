@@ -3325,6 +3325,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       if (activeTab === 'evolution') renderEvolutionTab();
 
@@ -6158,6 +6159,7 @@
           saveState();
           renderUpgradesTab();
           renderBoostsTab();
+          if (activeTab === 'bank') renderSavingsPanel();
           renderCatTab();
           updateHud();
         }
@@ -6276,6 +6278,7 @@
       if (leveled) {
         rollLevelDiscounts();
         saveState();
+        if (activeTab === 'bank') renderSavingsPanel();
         if (activeTab === 'cat') renderCatTab();
         if (activeTab === 'evolution') requestAnimationFrame(renderEvolutionTab);
       }
@@ -6397,7 +6400,7 @@
       dotU.classList.toggle('visible', Boolean(hasUpgP || claimableChal > 0));
       dotU.classList.toggle('sales', state.discounts.globalSale);
       if (dotBank) {
-        const hasProfit = state.market && state.market.diamonds > 0 && state.market.price > state.market.avgCost;
+        const hasProfit = state.market && state.market.diamonds > 0 && (state.market.diamonds * state.market.price) > (state.market.totalInvested || 0);
         dotBank.classList.toggle('visible', Boolean(hasProfit));
       }
       const catOk = isCatUnlocked();
@@ -6484,12 +6487,25 @@
               : 0;
             fillEl.style.width = `${tPct.toFixed(1)}%`;
           }
+          const canDepLive = !isGrow && state.coins > 0 && vault.balance < cap;
+          const canWitLive = !isGrow && vault.balance > 0;
+          document.querySelectorAll(`[data-sav-idx="${idx}"][data-sav-act]`).forEach(btn => {
+            const act = btn.dataset.savAct;
+            btn.classList.toggle('disabled', act === 'withdraw' ? !canWitLive : !canDepLive);
+          });
         });
         const mktTmr = document.getElementById('mkt-timer');
         if (mktTmr && state.market) {
           const remMkt = Math.max(0, Math.ceil(MARKET_TICK_SEC - (state.market.timer || 0)));
           mktTmr.textContent = `MAJ dans ${remMkt}s`;
         }
+        const mPriceLive = Math.max(MARKET_MIN_PRICE, Math.round((state.market && state.market.price) || MARKET_BASE_PRICE));
+        const canBuyMkt = state.coins >= mPriceLive;
+        const canSellMkt = ((state.market && state.market.diamonds) || 0) > 0;
+        document.querySelectorAll('#market-panel [data-mkt-act]').forEach(btn => {
+          const act = btn.dataset.mktAct;
+          btn.classList.toggle('disabled', (act === 'buy1' || act === 'buyMax') ? !canBuyMkt : !canSellMkt);
+        });
       }
 
       if (activeTab === 'upgrades' && activeUpgradesSubTab === 'challenges') {
@@ -6589,6 +6605,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6622,6 +6639,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6640,6 +6658,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6659,6 +6678,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6708,6 +6728,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6732,6 +6753,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
@@ -6774,6 +6796,7 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+      renderSavingsPanel();
       renderCatTab();
       updateHud();
     }
