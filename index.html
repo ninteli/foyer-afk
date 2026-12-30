@@ -1531,6 +1531,89 @@
       -webkit-user-select: text;
       margin-bottom: 7px;
     }
+
+    /* =========================================================================
+       MODE PAYSAGE / TABLETTE / ORDINATEUR (ÉCRAN SCINDÉ 2 COLONNES)
+       ========================================================================= */
+    @media (min-width: 720px) and (orientation: landscape) {
+      #app {
+        --panel-w: clamp(350px, 44vw, 520px);
+        background: radial-gradient(circle at 28% 55%, #1c0e08 0%, var(--bg-dark) 72%);
+      }
+
+      #hearth-zone {
+        right: var(--panel-w);
+        width: auto;
+        border-right: 1px solid rgba(253, 224, 171, 0.14);
+      }
+
+      #ui-layer {
+        display: grid;
+        grid-template-columns: 1fr var(--panel-w);
+        grid-template-rows: 1fr auto;
+      }
+
+      #top-hud {
+        right: var(--panel-w);
+        padding: max(12px, env(safe-area-inset-top)) 14px 10px 14px;
+      }
+
+      #debug-bug-btn {
+        right: calc(var(--panel-w) + 14px);
+      }
+
+      #hearth-spacer {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        min-height: 0;
+        padding: 0 14px 16px 14px;
+      }
+
+      #drawer-panel {
+        grid-column: 2;
+        grid-row: 1;
+        width: calc(100% - 20px);
+        max-width: none;
+        height: auto !important;
+        min-height: 0;
+        margin: 10px 10px 8px 10px;
+        border-radius: 22px;
+        transition: none;
+      }
+
+      #bottom-nav {
+        grid-column: 2;
+        grid-row: 2;
+        width: calc(100% - 20px);
+        max-width: none;
+        margin: 0 10px max(10px, env(safe-area-inset-bottom)) 10px;
+      }
+
+      #app[data-sheet="min"] #drawer-panel #sheet-body,
+      #app[data-sheet="min"] #drawer-panel:not(.dragging) #sheet-body {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      #app[data-sheet="min"] #sheet-header {
+        border-bottom-color: rgba(253, 224, 171, 0.12);
+        padding-bottom: 10px;
+      }
+
+      #sheet-drag-zone {
+        cursor: default;
+      }
+
+      .sheet-grabber,
+      .sheet-controls {
+        display: none;
+      }
+
+      .sheet-top-bar {
+        grid-template-columns: 1fr;
+        margin-bottom: 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1755,6 +1838,15 @@
           <button type="button" class="chip-btn active" id="btn-install-app">Installer</button>
         </div>
 
+        <div class="section-title" style="margin-top:12px;">Support & Retours</div>
+        <div class="setting-row" id="bug-report-row">
+          <div>
+            <div style="font-size:13px; font-weight:800;">🐞 Signaler un bug</div>
+            <div style="font-size:11px; color:var(--muted);">Ouvre GitHub pré-rempli ou copie les infos utiles</div>
+          </div>
+          <button type="button" class="chip-btn active" id="btn-open-bug-report">Signaler</button>
+        </div>
+
         <div class="section-title" style="margin-top:12px;">Mode Debug</div>
         <div class="setting-row">
           <div>
@@ -1873,6 +1965,31 @@
       </div>
       <div class="modal-body">
         <div id="journal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SIGNALER UN BUG -->
+  <div id="modal-bug-report" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header" style="color:#fde68a;">
+        <span>🐞 Signaler un bug</span>
+        <button type="button" class="modal-close" data-close="modal-bug-report">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:9px; line-height:1.4;">
+          Rien n'est envoyé automatiquement : tu peux relire et modifier ton rapport avant de le publier sur GitHub.
+        </div>
+        <label for="bug-desc-input" style="display:block; font-size:11px; font-weight:800; color:#fde68a; margin-bottom:4px;">Description du bug</label>
+        <textarea id="bug-desc-input" class="sav-textarea" style="min-height:64px;" placeholder="Décris brièvement ce qui s'est passé…"></textarea>
+        <label for="bug-steps-input" style="display:block; font-size:11px; font-weight:800; color:#fde68a; margin-bottom:4px;">Étapes pour reproduire (optionnel)</label>
+        <textarea id="bug-steps-input" class="sav-textarea" style="min-height:56px;" placeholder="1. Ouvrir l'onglet…&#10;2. Cliquer sur…"></textarea>
+        <div style="font-size:10.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">Infos techniques jointes (aucune donnée personnelle) :</div>
+        <pre id="bug-tech-preview" style="font-size:10.5px; line-height:1.4; color:#fef3c7; background:rgba(0,0,0,0.32); border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:10px; white-space:pre-wrap; word-break:break-word; user-select:text;"></pre>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-action" id="btn-bug-open-gh" style="font-size:11.5px; padding:9px 8px;">🐙 Ouvrir sur GitHub</button>
+          <button type="button" class="btn-action" id="btn-bug-copy" style="font-size:11.5px; padding:9px 8px; background:rgba(255,255,255,0.09); color:var(--text);">📋 Copier</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2138,6 +2255,7 @@
       savingsMult:     { icon: '📈', name: 'Intérêts Composés',     minRebirth: 10, maxLv: 8 },
       savingsCap:      { icon: '🏦', name: 'Coffre Renforcé',       minRebirth: 15, maxLv: 90 }
     };
+    const RANDOM_LOCKED_UPGRADE_COST = 2000;
 
     const MAX_REBIRTHS = 20;
 
@@ -2281,6 +2399,13 @@
 
     function isUpgradeUnlocked(id) {
       return state.rebirths >= ((UPGRADE_META[id] && UPGRADE_META[id].minRebirth) || 0);
+    }
+
+    function getLockedUpgradesPool() {
+      return Object.keys(UPGRADE_META).filter(id => {
+        const meta = UPGRADE_META[id];
+        return !isUpgradeUnlocked(id) && (state.upgrades[id] || 0) < meta.maxLv;
+      });
     }
 
     const SAVINGS_VAULTS = [
@@ -2598,6 +2723,26 @@
     // =========================================================================
     // 2. ÉTAT & SAUVEGARDE STRICTEMENT VALIDÉE
     // =========================================================================
+    const GAME_VERSION = '1.5.0';
+    const GITHUB_REPO_URL = 'https://github.com/ninteli/foyer-afk';
+    const SPLIT_MQ = window.matchMedia ? window.matchMedia('(min-width: 720px) and (orientation: landscape)') : { matches: false };
+    function isSplitLayout() { return Boolean(SPLIT_MQ.matches); }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeText(val, fallback = '', maxLen = 120) {
+      if (typeof val !== 'string') return fallback;
+      const cleaned = val.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+      return cleaned || fallback;
+    }
+
     function safeNum(val, fallback, min = 0, max = Infinity) {
       const n = Number(val);
       if (!Number.isFinite(n)) return fallback;
@@ -2945,15 +3090,15 @@
       }
       if (Array.isArray(p.purchaseHistory)) {
         state.purchaseHistory = p.purchaseHistory
-          .filter(it => it && typeof it === 'object')
+          .filter(it => it && typeof it === 'object' && !Array.isArray(it))
           .slice(0, PURCHASE_HISTORY_MAX)
           .map(it => ({
-            icon: String(it.icon || '🪙').slice(0, 6),
-            label: String(it.label || 'Achat').slice(0, 60),
-            amount: Math.round(Number(it.amount) || 0),
-            detail: String(it.detail || '').slice(0, 60),
+            icon: sanitizeText(it.icon, '🪙', 6),
+            label: sanitizeText(it.label, 'Achat', 60),
+            amount: Math.round(safeNum(it.amount, 0, -1e12, 1e12)),
+            detail: sanitizeText(it.detail, '', 60),
             kind: (it.kind === 'profit' || it.kind === 'loss') ? it.kind : 'buy',
-            ts: Number.isFinite(Number(it.ts)) ? Number(it.ts) : Date.now()
+            ts: safeNum(it.ts, Date.now(), 0, 9e15)
           }));
       }
       state.catUnlocked = Boolean(p.catUnlocked || state.level >= CAT_UNLOCK_LEVEL || state.rebirths >= 1);
@@ -2982,7 +3127,8 @@
       }
       if (p.discounts && typeof p.discounts === 'object') {
         state.discounts.globalSale = Boolean(p.discounts.globalSale);
-        state.discounts.unitTarget = typeof p.discounts.unitTarget === 'string' ? p.discounts.unitTarget : null;
+        state.discounts.unitTarget = (typeof p.discounts.unitTarget === 'string' && /^(upg|pow):[a-zA-Z0-9_]{1,40}$/.test(p.discounts.unitTarget))
+          ? p.discounts.unitTarget : null;
       }
       if (p.stats && typeof p.stats === 'object') {
         state.stats.currentAfkStreak = safeNum(p.stats.currentAfkStreak, 0, 0);
@@ -3003,9 +3149,10 @@
       }
       if (p.dailyGoal && typeof p.dailyGoal === 'object' && typeof p.dailyGoal.dateKey === 'string' && typeof p.dailyGoal.tplId === 'string') {
         const tplOk = DAILY_GOAL_TEMPLATES.some(t => t.id === p.dailyGoal.tplId);
-        if (tplOk) {
+        const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(p.dailyGoal.dateKey);
+        if (tplOk && dateOk) {
           state.dailyGoal = {
-            dateKey: p.dailyGoal.dateKey.slice(0, 10),
+            dateKey: p.dailyGoal.dateKey,
             tplId: p.dailyGoal.tplId,
             baseValue: safeNum(p.dailyGoal.baseValue, 0, 0),
             claimed: Boolean(p.dailyGoal.claimed)
@@ -3014,13 +3161,14 @@
       }
       if (Array.isArray(p.hearthLog)) {
         state.hearthLog = p.hearthLog
-          .filter(it => it && typeof it === 'object' && typeof it.text === 'string')
+          .filter(it => it && typeof it === 'object' && !Array.isArray(it) && typeof it.text === 'string')
           .slice(0, HEARTH_LOG_MAX)
           .map(it => ({
-            ts: Number.isFinite(Number(it.ts)) ? Number(it.ts) : Date.now(),
-            icon: String(it.icon || '🔥').slice(0, 6),
-            text: String(it.text).slice(0, 220)
-          }));
+            ts: safeNum(it.ts, Date.now(), 0, 9e15),
+            icon: sanitizeText(it.icon, '🔥', 6),
+            text: sanitizeText(it.text, '', 220)
+          }))
+          .filter(it => it.text.length > 0);
       }
       processDeprecatedItemRefunds(p);
       return true;
@@ -5644,18 +5792,24 @@
       const drawDt = lastDrawT > 0 ? Math.min(0.1, Math.max(0.001, t - lastDrawT)) : 0.016;
       lastDrawT = t;
 
-      const sheetEl = document.getElementById('drawer-panel');
-      const sheetTop = sheetEl ? sheetEl.getBoundingClientRect().top : h * 0.55;
+      const splitMode = isSplitLayout();
       let targetFireY, targetScale;
-      if (sheetTop >= h * 0.65) {
-        targetFireY = Math.min(sheetTop - 42, h * 0.68);
-        targetScale = Math.min(1.22, Math.max(0.88, sheetTop / 360));
-      } else if (sheetTop <= h * 0.25) {
-        targetFireY = Math.max(175, h * 0.34);
-        targetScale = 0.85;
+      if (splitMode) {
+        targetFireY = h * 0.72;
+        targetScale = Math.min(1.45, Math.max(0.68, Math.min(w / 340, h / 430)));
       } else {
-        targetFireY = Math.max(155, sheetTop - 30);
-        targetScale = Math.min(1.06, Math.max(0.76, sheetTop / 310));
+        const sheetEl = document.getElementById('drawer-panel');
+        const sheetTop = sheetEl ? sheetEl.getBoundingClientRect().top : h * 0.55;
+        if (sheetTop >= h * 0.65) {
+          targetFireY = Math.min(sheetTop - 42, h * 0.68);
+          targetScale = Math.min(1.22, Math.max(0.88, sheetTop / 360));
+        } else if (sheetTop <= h * 0.25) {
+          targetFireY = Math.max(175, h * 0.34);
+          targetScale = 0.85;
+        } else {
+          targetFireY = Math.max(155, sheetTop - 30);
+          targetScale = Math.min(1.06, Math.max(0.76, sheetTop / 310));
+        }
       }
       if (curFireY === 0) {
         curFireY = targetFireY;
@@ -5669,8 +5823,8 @@
       const baseFireY = curFireY;
       const s = curSceneScale;
       const floorY = baseFireY + 12 * s;
-      const fpW = Math.min(w * 0.48, Math.max(112, Math.min(220, 170 * s)));
-      const fpH = Math.max(88, Math.min(132, h * 0.30)) * s;
+      const fpW = Math.min(w * 0.48, Math.max(112, Math.min(splitMode ? 270 : 220, 170 * s)));
+      const fpH = Math.max(84, Math.min(splitMode ? 165 : 132, h * 0.30)) * s;
       const fpX = cx - fpW / 2;
       const fpRight = fpX + fpW;
       const fpY = baseFireY - fpH + 12 * s;
@@ -5751,6 +5905,36 @@
       saveState();
       renderUpgradesTab();
       renderBoostsTab();
+    }
+
+    function buyRandomLockedUpgrade() {
+      const pool = getLockedUpgradesPool();
+      if (pool.length === 0) {
+        showToast("✅ Toutes les améliorations Rebirth sont déjà débloquées ou au max !", "amber");
+        return;
+      }
+      if (state.coins < RANDOM_LOCKED_UPGRADE_COST) {
+        showToast(`Pas assez de pièces (${fmtNum(RANDOM_LOCKED_UPGRADE_COST)} 🪙 requis).`, "red");
+        return;
+      }
+      state.coins -= RANDOM_LOCKED_UPGRADE_COST;
+      state.stats.totalCoinsSpent += RANDOM_LOCKED_UPGRADE_COST;
+      const pickId = pool[Math.floor(Math.random() * pool.length)];
+      const meta = UPGRADE_META[pickId];
+      state.upgrades[pickId] = (state.upgrades[pickId] || 0) + 1;
+      if (pickId === 'coinSpawnRate') {
+        state.hearthCoinCooldown = Math.min(state.hearthCoinCooldown || 0, getCoinSpawnInterval().max);
+      }
+      recordPurchase('🎲', `Tirage : ${meta.name}`, -RANDOM_LOCKED_UPGRADE_COST, `Niv. ${state.upgrades[pickId]} (R${meta.minRebirth})`, 'buy');
+      addHearthLog('🎲', `Tirage Mystère : ${meta.icon} ${meta.name} passe au niveau ${state.upgrades[pickId]} !`);
+      audio.chime(true);
+      showToast(`🎲 Tirage Mystère : ${meta.icon} ${meta.name} (Niv. ${state.upgrades[pickId]}/${meta.maxLv}) !`, "amber");
+      saveState();
+      renderUpgradesTab();
+      renderBoostsTab();
+      renderSavingsPanel();
+      renderCatTab();
+      updateHud();
     }
 
     function buyPowerup(id) {
@@ -6508,6 +6692,15 @@
         });
       }
 
+      if (activeTab === 'upgrades' && activeUpgradesSubTab === 'permanent') {
+        const randBtn = document.getElementById('btn-buy-random-locked');
+        if (randBtn) {
+          const canRandLive = state.coins >= RANDOM_LOCKED_UPGRADE_COST && getLockedUpgradesPool().length > 0;
+          randBtn.classList.toggle('affordable', canRandLive);
+          randBtn.classList.toggle('disabled', !canRandLive);
+        }
+      }
+
       if (activeTab === 'upgrades' && activeUpgradesSubTab === 'challenges') {
         let needsRerender = false;
         const count = getChallengeSlotCount();
@@ -6686,28 +6879,55 @@
     function renderJournalModal() {
       const list = document.getElementById('journal-list');
       if (!list) return;
+      list.textContent = '';
       const entries = Array.isArray(state.hearthLog) ? state.hearthLog : [];
       if (!entries.length) {
-        list.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:18px 8px;">Aucune entrée pour le moment. Laisse le feu crépiter et reviens plus tard…</div>`;
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px; color:var(--muted); text-align:center; padding:18px 8px;';
+        empty.textContent = 'Aucune entrée pour le moment. Laisse le feu crépiter et reviens plus tard…';
+        list.appendChild(empty);
         return;
       }
-      list.innerHTML = entries.map(entry => {
+      const frag = document.createDocumentFragment();
+      for (const entry of entries) {
         const d = new Date(Number(entry.ts) || Date.now());
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
         const mo = String(d.getMonth() + 1).padStart(2, '0');
-        return `
-          <div class="card" style="padding:9px 10px; margin-bottom:7px;">
-            <div class="card-row" style="align-items:flex-start;">
-              <div class="card-icon" style="width:32px; height:32px; font-size:16px;">${entry.icon || '🔥'}</div>
-              <div class="card-info">
-                <div style="font-size:11.5px; line-height:1.4; color:var(--text);">${entry.text}</div>
-                <div style="font-size:9.5px; color:var(--muted); margin-top:3px; font-weight:600;">${hh}:${mm} • ${dd}/${mo}</div>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.cssText = 'padding:9px 10px; margin-bottom:7px;';
+
+        const row = document.createElement('div');
+        row.className = 'card-row';
+        row.style.alignItems = 'flex-start';
+
+        const ico = document.createElement('div');
+        ico.className = 'card-icon';
+        ico.style.cssText = 'width:32px; height:32px; font-size:16px;';
+        ico.textContent = entry.icon || '🔥';
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+
+        const body = document.createElement('div');
+        body.style.cssText = 'font-size:11.5px; line-height:1.4; color:var(--text);';
+        body.textContent = String(entry.text || '');
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:9.5px; color:var(--muted); margin-top:3px; font-weight:600;';
+        meta.textContent = `${hh}:${mm} • ${dd}/${mo}`;
+
+        info.appendChild(body);
+        info.appendChild(meta);
+        row.appendChild(ico);
+        row.appendChild(info);
+        card.appendChild(row);
+        frag.appendChild(card);
+      }
+      list.appendChild(frag);
     }
 
     function resetAllChallenges() {
@@ -7232,6 +7452,20 @@
         }
       ];
 
+      const lockedPool = getLockedUpgradesPool();
+      const canRand = state.coins >= RANDOM_LOCKED_UPGRADE_COST;
+      const randCardHtml = lockedPool.length > 0 ? `
+        <div class="card" style="border-color:rgba(192,132,252,0.45); background:linear-gradient(135deg, rgba(88,28,135,0.28), rgba(30,17,11,0.82));">
+          <div class="card-row">
+            <div class="card-icon">🎲</div>
+            <div class="card-info">
+              <div class="card-title"><span>Tirage Rebirth</span><span class="tag rebirth">${lockedPool.length} verrouillée${lockedPool.length > 1 ? 's' : ''}</span></div>
+              <div class="card-desc">Achète <strong>+1 niveau aléatoire</strong> parmi les améliorations bloquées derrière un Rebirth.</div>
+            </div>
+            <button type="button" id="btn-buy-random-locked" class="btn-buy ${canRand ? 'affordable' : 'disabled'}">${fmtNum(RANDOM_LOCKED_UPGRADE_COST)} 🪙</button>
+          </div>
+        </div>` : '';
+
       list.innerHTML = items.map(it => {
         const meta = UPGRADE_META[it.id] || { minRebirth: 0 };
         const unlocked = isUpgradeUnlocked(it.id);
@@ -7254,8 +7488,10 @@
               <button type="button" data-upg="${it.id}" class="btn-buy ${can ? 'affordable' : 'disabled'}">${pTxt}</button>
             </div>
           </div>`;
-      }).join('');
+      }).join('') + randCardHtml;
 
+      const randBtn = document.getElementById('btn-buy-random-locked');
+      if (randBtn) randBtn.addEventListener('click', buyRandomLockedUpgrade);
       list.querySelectorAll('[data-upg]').forEach(b => b.addEventListener('click', () => buyUpgrade(b.dataset.upg)));
     }
 
@@ -7556,12 +7792,17 @@
       const el = document.getElementById('purchase-history-list');
       if (!el) return;
       const list = Array.isArray(state.purchaseHistory) ? state.purchaseHistory : [];
-      const sig = `${list.length}:${list[0] ? list[0].ts : 0}`;
+      const sig = `${list.length}:${list[0] ? `${list[0].ts}:${list[0].label}:${list[0].detail}` : 0}`;
       if (el.dataset.sig === sig) return;
       el.dataset.sig = sig;
+      el.textContent = '';
 
       if (list.length === 0) {
-        el.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:11.5px; padding:12px;">Aucun achat enregistré pour le moment.</div>`;
+        const empty = document.createElement('div');
+        empty.className = 'card';
+        empty.style.cssText = 'text-align:center; color:var(--muted); font-size:11.5px; padding:12px;';
+        empty.textContent = 'Aucun achat enregistré pour le moment.';
+        el.appendChild(empty);
         return;
       }
 
@@ -7574,20 +7815,42 @@
         }
       };
 
-      el.innerHTML = list.map(it => {
+      const frag = document.createDocumentFragment();
+      for (const it of list) {
         const amtCls = it.kind === 'profit' ? 'pos' : (it.kind === 'loss' ? 'loss' : 'neg');
         const amtTxt = it.amount >= 0 ? `+${fmtNum(it.amount)} 🪙` : `-${fmtNum(Math.abs(it.amount))} 🪙`;
         const metaTxt = [it.detail, fmtClock(it.ts)].filter(Boolean).join(' • ');
-        return `
-          <div class="history-item">
-            <div class="history-ico">${it.icon}</div>
-            <div class="history-info">
-              <div class="history-title">${it.label}</div>
-              <div class="history-meta">${metaTxt}</div>
-            </div>
-            <div class="history-amt ${amtCls}">${amtTxt}</div>
-          </div>`;
-      }).join('');
+
+        const item = document.createElement('div');
+        item.className = 'history-item';
+
+        const ico = document.createElement('div');
+        ico.className = 'history-ico';
+        ico.textContent = String(it.icon || '🪙');
+
+        const info = document.createElement('div');
+        info.className = 'history-info';
+
+        const title = document.createElement('div');
+        title.className = 'history-title';
+        title.textContent = String(it.label || 'Achat');
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+        meta.textContent = metaTxt;
+
+        const amt = document.createElement('div');
+        amt.className = `history-amt ${amtCls}`;
+        amt.textContent = amtTxt;
+
+        info.appendChild(title);
+        info.appendChild(meta);
+        item.appendChild(ico);
+        item.appendChild(info);
+        item.appendChild(amt);
+        frag.appendChild(item);
+      }
+      el.appendChild(frag);
     }
 
     function renderEvolutionTab() {
@@ -7743,7 +8006,7 @@
       if (sheetTabLabel) sheetTabLabel.textContent = TAB_LABELS[activeTab] || '';
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + activeTab));
-      if (sheetState === 'min') setSheetState('mid');
+      if (!isSplitLayout() && sheetState === 'min') setSheetState('mid');
       if (activeTab === 'upgrades') renderUpgradesTab();
       if (activeTab === 'bank') renderSavingsPanel();
       if (activeTab === 'cat') { renderCatTab(); if (isCatUnlocked()) drawCatPreview(performance.now() / 1000); }
@@ -7774,6 +8037,12 @@
       if (!appEl || !drawerEl) return;
 
       appEl.dataset.sheet = nextState;
+      if (isSplitLayout()) {
+        drawerEl.style.removeProperty('--sheet-h');
+        if (activeTab === 'evolution') requestAnimationFrame(renderEvolutionTab);
+        if (activeTab === 'bank') requestAnimationFrame(drawMarketChart);
+        return;
+      }
       const { minH, midH, maxH } = getSheetDetents();
       const targetH = nextState === 'min' ? minH : (nextState === 'max' ? maxH : midH);
 
@@ -7886,6 +8155,7 @@
       let dragMoved = false;
 
       dragZone.addEventListener('pointerdown', (e) => {
+        if (isSplitLayout()) return;
         if (e.target.closest('.sheet-controls')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         const now = performance.now();
@@ -8067,11 +8337,12 @@
               const nh = Math.round(ent.contentRect.height);
               if (nh !== lastHudH) {
                 lastHudH = nh;
-                if (sheetState === 'max') setSheetState('max', true);
+                if (!isSplitLayout() && sheetState === 'max') setSheetState('max', true);
               }
             }
           }
           if (activeTab === 'evolution') requestAnimationFrame(renderEvolutionTab);
+          if (activeTab === 'bank') requestAnimationFrame(drawMarketChart);
         });
         ro.observe(document.getElementById('hearth-zone'));
         ro.observe(document.getElementById('chart-wrap'));
@@ -8199,6 +8470,10 @@
         return decodeURIComponent(escape(atob(trimmed)));
       };
       const applyImportedRaw = (rawText) => {
+        if (typeof rawText !== 'string' || rawText.length > 256000) {
+          showToast("❌ Sauvegarde trop volumineuse ou invalide.", "red");
+          return false;
+        }
         let parsed;
         try {
           const decoded = decodeSaveB64(rawText);
@@ -8207,7 +8482,7 @@
           showToast("❌ Code ou fichier de sauvegarde invalide.", "red");
           return false;
         }
-        if (!parsed || typeof parsed !== 'object' || !('level' in parsed) || !('coins' in parsed)) {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !('level' in parsed) || !('coins' in parsed)) {
           showToast("❌ Structure de sauvegarde invalide.", "red");
           return false;
         }
@@ -8510,11 +8785,89 @@
         }
       }
 
-      window.addEventListener('resize', () => {
+      // Signalement de bug (GitHub pré-rempli ou copie manuelle, zéro envoi automatique)
+      const getBugTechLines = () => {
+        const ua = (navigator.userAgent || 'Inconnu').slice(0, 140);
+        const mode = isAppInstalled() ? 'PWA (installée)' : `Web (${location.protocol.replace(':', '')})`;
+        return [
+          `- **Version du jeu** : v${GAME_VERSION}`,
+          `- **Niveau / Rebirth** : Niv. ${state.level} / ${MAX_LEVEL} • Rebirth ${state.rebirths} / ${MAX_REBIRTHS}`,
+          `- **Mode** : ${mode}`,
+          `- **Écran** : ${window.innerWidth}×${window.innerHeight}`,
+          `- **Navigateur & appareil** : ${ua}`
+        ].join('\n');
+      };
+
+      const buildBugReportBody = () => {
+        const descVal = (document.getElementById('bug-desc-input')?.value || '').trim();
+        const stepsVal = (document.getElementById('bug-steps-input')?.value || '').trim();
+        return [
+          '## Description du bug',
+          descVal || '_(À compléter)_',
+          '',
+          '## Étapes pour reproduire',
+          stepsVal || '1. ...\n2. ...',
+          '',
+          '## Informations techniques',
+          getBugTechLines()
+        ].join('\n');
+      };
+
+      const btnOpenBug = document.getElementById('btn-open-bug-report');
+      if (btnOpenBug) {
+        btnOpenBug.addEventListener('click', () => {
+          const prev = document.getElementById('bug-tech-preview');
+          if (prev) prev.textContent = getBugTechLines();
+          document.getElementById('modal-bug-report').classList.add('open');
+        });
+      }
+
+      const btnBugOpenGh = document.getElementById('btn-bug-open-gh');
+      if (btnBugOpenGh) {
+        btnBugOpenGh.addEventListener('click', () => {
+          const descVal = (document.getElementById('bug-desc-input')?.value || '').trim();
+          const shortTitle = descVal ? `[Bug] ${descVal.split('\n')[0].slice(0, 64)}` : `[Bug] Foyer AFK v${GAME_VERSION}`;
+          const params = new URLSearchParams({
+            template: 'bug_report.md',
+            labels: 'bug',
+            title: shortTitle,
+            body: buildBugReportBody()
+          });
+          const url = `${GITHUB_REPO_URL}/issues/new?${params.toString()}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast("🐙 Formulaire GitHub ouvert dans un nouvel onglet.", "amber");
+        });
+      }
+
+      const btnBugCopy = document.getElementById('btn-bug-copy');
+      if (btnBugCopy) {
+        btnBugCopy.addEventListener('click', async () => {
+          const text = buildBugReportBody();
+          let ok = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            } catch (e) {}
+          }
+          if (ok) {
+            showToast("📋 Rapport de bug copié dans le presse-papiers !", "amber");
+          } else {
+            showToast("📋 Sélectionnez les infos techniques ci-dessus pour copier.", "amber");
+          }
+        });
+      }
+
+      const onViewportLayoutChange = () => {
         resizeHearth();
         setSheetState(sheetState, false);
         if (activeTab === 'evolution') renderEvolutionTab();
-      });
+        if (activeTab === 'bank') drawMarketChart();
+      };
+      window.addEventListener('resize', onViewportLayoutChange);
+      if (SPLIT_MQ && typeof SPLIT_MQ.addEventListener === 'function') {
+        SPLIT_MQ.addEventListener('change', onViewportLayoutChange);
+      }
     }
 
     // =========================================================================
@@ -8538,7 +8891,7 @@
 
       try { updateSimulation(realDt); } catch (e) { logLoopError('simulation', e); }
       try { drawHearth(now / 1000); } catch (e) { logLoopError('render', e); }
-      if (activeTab === 'cat' && sheetState !== 'min' && isCatUnlocked()) {
+      if (activeTab === 'cat' && (isSplitLayout() || sheetState !== 'min') && isCatUnlocked()) {
         try { drawCatPreview(now / 1000); } catch (e) { logLoopError('cat-preview', e); }
       }
 
