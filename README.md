@@ -12,7 +12,7 @@ Jeu idle mobile HTML5 autonome (fichier unique, zéro dépendance externe) dans 
 - **Sauvegarde automatique redondante** : `localStorage` principal + backup (`_bak`) + miroir **IndexedDB**, export/import par code Base64 ou fichier `.json`.
 
 ## Lancer le jeu
-Ouvrez simplement [`index.html`](index.html) dans un navigateur moderne (mobile ou desktop).
+Ouvrez simplement [https://ninteli.github.io/foyer-afk/](https://ninteli.github.io/foyer-afk/) dans un navigateur moderne (mobile ou desktop).
 
 ## Licence
 Ce projet est distribué sous licence [MIT](LICENSE) — vous êtes libre de l'utiliser, le modifier et le redistribuer à condition de conserver l'avis de droit d'auteur (`Copyright (c) 2026 ninteli`).
